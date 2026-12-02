@@ -113,7 +113,7 @@
             android:launchMode="singleTask"
             android:screenOrientation="sensorLandscape"
             android:resizeableActivity="false"
-            android:theme="@style/Starling.Game"
+            android:theme="@style/HorizonLaucher2.Game"
             android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|density|screenSize|smallestScreenSize|layoutDirection|colorMode|fontWeightAdjustment|grammaticalGender">
             <meta-data android:name="android.app.lib_name" android:value="horizon_android" />
             <!-- Hands over to a build with native mods when the activity loaded one
@@ -123,7 +123,7 @@
         </activity>
         <activity android:name="io.github.juanluci.starling.DiagnosticsActivity"
             android:exported="true" android:process=":diagnostics"
-            android:theme="@style/Starling.Game" android:hardwareAccelerated="false" />
+            android:theme="@style/HorizonLaucher2.Game" android:hardwareAccelerated="false" />
         <service
             android:name="io.github.juanluci.starling.WorkService"
             android:exported="false"

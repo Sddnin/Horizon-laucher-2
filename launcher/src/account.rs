@@ -1180,7 +1180,7 @@ impl SecretStore for SystemStore {
             let attributes = vec![("service", SERVICE), ("account", key)];
             keyring
                 .create_item(
-                    "Horizon launcher: Minecraft account",
+                    "Horizon Laucher 2: Minecraft account",
                     &attributes,
                     secret.as_bytes(),
                     true,

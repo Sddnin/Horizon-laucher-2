@@ -1,5 +1,5 @@
 //! The launcher's night look ("Night" in `docs/design-system.md`): a pixel night sky that turns to
-//! a sunset at the bottom, plates over it only where text needs them, one violet for the main
+//! a sunset at the bottom, plates over it only where text needs them, one blue for the main
 //! action, focus and progress, and Bricolage Grotesque (SIL OFL 1.1, `fonts/OFL-BricolageGrotesque.txt`).
 //! Light players get the same look at dawn ([`DAWN`]). The game's menus don't use it.
 use crate::{step, Blocks, Step, Web};
@@ -90,54 +90,54 @@ pub struct Night {
 }
 
 pub const NIGHT: Night = Night {
-    sky: [0x07061a, 0x140f38, 0x2a1656, 0x5b2a78, 0xb0477d, 0xf08a5d],
-    page: 0x0e0b26,
-    side: 0x0a0820,
-    card: 0x15112e,
+    sky: [0x061426, 0x0a2340, 0x12395f, 0x1d568b, 0x347db8, 0x79aedd],
+    page: 0x09182b,
+    side: 0x061223,
+    card: 0x10233b,
     card_alpha: 0.84,
-    card_hi: 0x231c4a,
+    card_hi: 0x1a3556,
     card_hi_alpha: 0.90,
-    stroke: 0xb9acff,
+    stroke: 0x9fc8ef,
     stroke_alpha: 0.12,
     rule_alpha: 0.10,
     ink: 0xf4f2ff,
     ink_soft: 0xcfc9ea,
     muted: 0xa59fc6,
-    accent: 0x7656fa,
-    accent_hi: 0xa08cff,
+    accent: 0x2563eb,
+    accent_hi: 0x60a5fa,
     on_accent: 0xffffff,
     success: 0x5fd39a,
     warn: 0xf5b45a,
     danger: 0xff8a78,
     dark: true,
     art: SkyArt {
-        sun: [0xffe28c, 0xffbf66, 0xff944f],
-        far: 0x3a1f5e,
-        near: 0x150f2e,
-        cloud: [0x3b2869, 0x6e3a7e, 0xc96a86],
-        lit: [0x5a3f8a, 0x9c5a92, 0xf7a98a],
-        shade: 0x2a1a4c,
+        sun: [0xd7ecff, 0x9bc9f3, 0x6ca6e0],
+        far: 0x1b3e61,
+        near: 0x091a2d,
+        cloud: [0x193b60, 0x2c5b89, 0x5e8eb9],
+        lit: [0x3e78ad, 0x73a5d1, 0xb8d7f3],
+        shade: 0x0b1d31,
         star: 0xf4f2ff,
     },
 };
 
-/// The light appearance: the same sky at dawn, pale blue to peach, with the night's violet.
+/// The light appearance: a pale blue sky with a clear blue accent.
 pub const DAWN: Night = Night {
-    sky: [0xc9d3f2, 0xdcd8f3, 0xead5ec, 0xf5d3d8, 0xf9d6bd, 0xfbe4c6],
-    page: 0xe9e6f6,
-    side: 0xe1ddf1,
+    sky: [0xc5dcf5, 0xd3e6fa, 0xe2effb, 0xeaf3fc, 0xf1f7fd, 0xf8fbff],
+    page: 0xe8f1fb,
+    side: 0xdceafb,
     card: 0xfdfcff,
     card_alpha: 0.86,
     card_hi: 0xffffff,
     card_hi_alpha: 0.94,
-    stroke: 0x3b2f78,
+    stroke: 0x315f91,
     stroke_alpha: 0.12,
     rule_alpha: 0.10,
-    ink: 0x1b1530,
-    ink_soft: 0x3b3354,
-    muted: 0x585071,
-    accent: 0x5b3fd6,
-    accent_hi: 0x5333c9,
+    ink: 0x12233a,
+    ink_soft: 0x314a68,
+    muted: 0x526986,
+    accent: 0x2563eb,
+    accent_hi: 0x1d4ed8,
     on_accent: 0xffffff,
     success: 0x136336,
     warn: 0x7a4f00,
@@ -145,11 +145,11 @@ pub const DAWN: Night = Night {
     dark: false,
     art: SkyArt {
         sun: [0xfffbea, 0xffeac2, 0xffd3a1],
-        far: 0xdcd3ee,
-        near: 0xbaafdd,
-        cloud: [0xeef0fb, 0xfbeef3, 0xfff1e4],
+        far: 0xd3e4f6,
+        near: 0xb5cde8,
+        cloud: [0xeaf3fc, 0xf2f8fe, 0xffffff],
         lit: [0xffffff; 3],
-        shade: 0xd9cbe8,
+        shade: 0xc4d9ef,
         star: 0xffffff,
     },
 };

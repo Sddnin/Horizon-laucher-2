@@ -90,7 +90,7 @@ const ICONS: [(&str, &[u8]); 9] = [
 
 const LAUNCHER_ENTRY: &str = crate::identity::DESKTOP_ENTRY;
 const GAME_ENTRY: &str = if cfg!(horizon_fork_launcher) {
-    "horizon-fork-arismoko.desktop"
+    "horizon-laucher-2.desktop"
 } else {
     "horizon.desktop"
 };
@@ -137,11 +137,11 @@ pub fn launcher_entry(exe: &Path) -> String {
     );
     if cfg!(horizon_fork_launcher) {
         entry
-            .replace("Name=Horizon\n", "Name=Horizon Fork Launcher (arismoko)\n")
-            .replace("Icon=horizon\n", "Icon=horizon-fork-arismoko\n")
+            .replace("Name=Horizon\n", "Name=Horizon Laucher 2\n")
+            .replace("Icon=horizon\n", "Icon=horizon-laucher-2\n")
             .replace(
                 "StartupWMClass=horizon-launcher\n",
-                "StartupWMClass=io.github.arismoko.horizonfork.launcher\n",
+                "StartupWMClass=dev.horizon.laucher2\n",
             )
     } else {
         entry
@@ -159,7 +159,7 @@ fn files(data: &Path, exe: &Path) -> Vec<(PathBuf, Vec<u8>)> {
             data.join("applications").join(GAME_ENTRY),
             if cfg!(horizon_fork_launcher) {
                 GAME_ENTRY_TEXT
-                    .replace("Icon=horizon", "Icon=horizon-fork-arismoko")
+                    .replace("Icon=horizon", "Icon=horizon-laucher-2")
                     .into_bytes()
             } else {
                 GAME_ENTRY_TEXT.as_bytes().to_vec()
@@ -169,13 +169,13 @@ fn files(data: &Path, exe: &Path) -> Vec<(PathBuf, Vec<u8>)> {
     for (size, bytes) in ICONS {
         let name = if size == "scalable" {
             if cfg!(horizon_fork_launcher) {
-                "horizon-fork-arismoko.svg"
+                "horizon-laucher-2.svg"
             } else {
                 "horizon.svg"
             }
         } else {
             if cfg!(horizon_fork_launcher) {
-                "horizon-fork-arismoko.png"
+                "horizon-laucher-2.png"
             } else {
                 "horizon.png"
             }
@@ -328,7 +328,7 @@ mod tests {
         assert!(entry.contains("Exec=\"/home/a b/Horizon \\\"x\\\"/horizon-launcher\"\n"));
         assert!(entry.contains("TryExec=/home/a b/Horizon \"x\"/horizon-launcher\n"));
         assert!(entry.contains(if cfg!(horizon_fork_launcher) {
-            "Icon=horizon-fork-arismoko\n"
+            "Icon=horizon-laucher-2\n"
         } else {
             "Icon=horizon\n"
         }));
@@ -341,14 +341,14 @@ mod tests {
         assert!(install_in(&data, Path::new("/opt/a/horizon-launcher")).unwrap());
         assert!(!install_in(&data, Path::new("/opt/a/horizon-launcher")).unwrap());
         let png = data.join(if cfg!(horizon_fork_launcher) {
-            "icons/hicolor/48x48/apps/horizon-fork-arismoko.png"
+            "icons/hicolor/48x48/apps/horizon-laucher-2.png"
         } else {
             "icons/hicolor/48x48/apps/horizon.png"
         });
         assert!(fs::read(&png).unwrap().starts_with(b"\x89PNG"));
         assert!(data
             .join(if cfg!(horizon_fork_launcher) {
-                "icons/hicolor/scalable/apps/horizon-fork-arismoko.svg"
+                "icons/hicolor/scalable/apps/horizon-laucher-2.svg"
             } else {
                 "icons/hicolor/scalable/apps/horizon.svg"
             })

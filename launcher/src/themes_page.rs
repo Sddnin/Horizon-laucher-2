@@ -62,7 +62,7 @@ impl Launcher {
                 this.settings.theme = id.map(str::to_owned);
                 this.settings.accent = match themes::theme(id) {
                     Some(picked) => picked.accent.accent(),
-                    None => Accent::VIOLET,
+                    None => Accent::BLUE,
                 };
                 this.save_settings();
                 this.restyle = true;
@@ -134,7 +134,7 @@ impl Launcher {
             Some(
                 div()
                     .child(tr(
-                        "Horizon's violet by default. Every colour keeps text as easy to read.",
+                        "Horizon Laucher 2's blue by default. Every colour keeps text as easy to read.",
                     ))
                     .into_any_element(),
             ),
@@ -416,7 +416,7 @@ impl Launcher {
                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                     let s = &mut this.settings;
                     s.appearance = Default::default();
-                    s.accent = Accent::VIOLET;
+                    s.accent = Accent::BLUE;
                     s.theme = None;
                     s.glass = None;
                     s.blur = None;

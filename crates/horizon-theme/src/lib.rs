@@ -3,7 +3,7 @@
 //! generated from [`css`] by `cargo run -p xtask -- tokens`, which the site's build reads from main). Change a value here and all three
 //! follow. The system is described in `docs/design-system.md`.
 //!
-//! Cool neutrals in two appearances and one violet accent; Geist and Geist Mono, bundled here
+//! Cool neutrals in two appearances and one blue accent; Geist and Geist Mono, bundled here
 //! under the SIL Open Font License (`fonts/OFL-Geist.txt`). The launcher's night look and its
 //! Bricolage Grotesque are in [`night`]. Colours are `0xRRGGBB`; sizes
 //! are in logical pixels.
@@ -398,7 +398,7 @@ pub const LIGHT: Palette = Palette {
     ink: 0x16181f,
     ink_soft: 0x3b3e49,
     muted: 0x646875,
-    accent: 0x5b3fd6,
+    accent: 0x2563eb,
     on_accent: 0xffffff,
     danger: 0xb4372a,
     success: 0x1d7a48,
@@ -414,8 +414,8 @@ pub const DARK: Palette = Palette {
     ink: 0xecedf3,
     ink_soft: 0xc5c7d1,
     muted: 0x8b8f9c,
-    accent: 0x9a86ff,
-    on_accent: 0x0d0e13,
+    accent: 0x60a5fa,
+    on_accent: 0x071a30,
     danger: 0xf07a68,
     success: 0x45c27a,
     dark: true,
@@ -423,7 +423,7 @@ pub const DARK: Palette = Palette {
 
 /// The launcher's and the website's blocky look ("Blocks" in `docs/design-system.md`): stone-dark
 /// (or lavender-light) neutrals with a violet cast, panels with a dark outline, a light bevel on top
-/// and a darker lip below, and the violet `face` of the one big action. The game's menus keep
+/// and a darker lip below, and the blue `face` of the one big action. The game's menus keep
 /// [`LIGHT`] and [`DARK`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Blocks {

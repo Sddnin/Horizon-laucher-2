@@ -2,7 +2,11 @@
 //! resource 1: Explorer and the task bar show it, and the window takes it as its icon.
 fn main() {
     println!("cargo:rerun-if-env-changed=HORIZON_LAUNCHER_REPOSITORY");
+    println!("cargo:rerun-if-env-changed=HORIZON_LAUNCHER_ABOUT_URL");
     println!("cargo:rustc-check-cfg=cfg(horizon_fork_launcher)");
+    let about_url = std::env::var("HORIZON_LAUNCHER_ABOUT_URL")
+        .unwrap_or_else(|_| "https://github.com/arismoko/horizon".into());
+    println!("cargo:rustc-env=HORIZON_LAUNCHER_ABOUT_URL={about_url}");
     let repository =
         std::env::var("HORIZON_LAUNCHER_REPOSITORY").unwrap_or_else(|_| "arismoko/horizon".into());
     match repository.as_str() {
@@ -29,10 +33,10 @@ fn main() {
         let mut resource = winresource::WindowsResource::new();
         resource.set_icon(&ico);
         if repository == "arismoko/horizon" {
-            resource.set("FileDescription", "Horizon Fork Launcher (arismoko)");
-            resource.set("ProductName", "Horizon Fork Launcher (arismoko)");
-            resource.set("InternalName", "horizon-fork-launcher");
-            resource.set("OriginalFilename", "horizon-fork-launcher.exe");
+            resource.set("FileDescription", "Horizon Laucher 2");
+            resource.set("ProductName", "Horizon Laucher 2");
+            resource.set("InternalName", "horizon-laucher-2");
+            resource.set("OriginalFilename", "Horizon-Laucher-2.exe");
         }
         if let Err(e) = resource.compile() {
             panic!("embedding {ico}: {e}");

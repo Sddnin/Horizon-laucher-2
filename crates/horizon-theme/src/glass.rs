@@ -1,13 +1,13 @@
 //! The launcher's glass look ("Glass" in `docs/design-system.md`), from Anthony S.'s mockup
 //! (horizon-site `app/launcher/launcher.css` and `components/launcher/launcher-ui.tsx`): frosted
-//! plates over the pixel sunset, white text at a few opacities, one accent. Geist sets the text,
+//! plates over the pixel sunset, white text at a few opacities, one blue accent. Geist sets the text,
 //! Bricolage Grotesque the headings (SemiBold, at the optical size a browser picks for each).
 //!
 //! The mockup derives its colours with CSS `color-mix`: [`Glass::new`] does the same sums, so a
 //! player's own accent comes out as it does on the website.
 
 /// The mockup's defaults: accent, how much white the plates take, and their blur in px.
-pub const ACCENT: u32 = 0x6b4bff;
+pub const ACCENT: u32 = 0x2563eb;
 pub const TINT: f32 = 0.06;
 pub const BLUR: f32 = 24.;
 /// Behind the scene before it is drawn.
@@ -83,7 +83,7 @@ pub struct Glass {
     pub accent: u32,
     /// The accent mixed half with white: progress bars, ticks, the focus ring, links.
     pub accent_soft: u32,
-    /// A dark violet from the accent: what the plates are tinted with.
+    /// A dark shade from the accent: what the plates are tinted with.
     pub base: u32,
     /// Text on the accent: white, or [`ON_LIGHT`] on a light accent.
     pub on_accent: u32,

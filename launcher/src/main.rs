@@ -1501,7 +1501,7 @@ impl Launcher {
         for home in homes {
             match backend::switch_from_auto(&home, api) {
                 Ok(changed) => switched |= changed,
-                Err(e) => eprintln!("Horizon launcher: could not switch to {label}: {e}"),
+                Err(e) => eprintln!("Horizon Laucher 2: could not switch to {label}: {e}"),
             }
         }
         switched.then_some(label)
@@ -5733,9 +5733,9 @@ mod tests {
         assert_eq!(
             menus[0].name,
             if cfg!(horizon_fork_launcher) {
-                "Horizon Fork Launcher (arismoko)"
+                "Horizon Laucher 2"
             } else {
-                "Horizon Launcher"
+                "Horizon Laucher 2"
             }
         );
         assert!(matches!(

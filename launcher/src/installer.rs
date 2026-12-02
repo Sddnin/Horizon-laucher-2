@@ -1,17 +1,17 @@
 //! Per-user setup on Windows, no administrator needed.
 //!
-//! `horizon-launcher-setup.exe` (the launcher's own binary under another name, made by the
-//! release workflow) copies itself to `%LOCALAPPDATA%\Programs\Horizon Launcher\horizon-launcher.exe`,
+//! `Horizon-Laucher-2-setup.exe` (the launcher's own binary under another name, made by the
+//! release workflow) copies itself to `%LOCALAPPDATA%\Programs\Horizon Laucher 2\Horizon-Laucher-2.exe`,
 //! makes the Start menu shortcut (and the desktop one if asked) and the Uninstall entry under HKCU,
-//! and starts the installed copy. `horizon-launcher.exe uninstall` takes it all away again: the
+//! and starts the installed copy. `Horizon-Laucher-2.exe uninstall` takes it all away again: the
 //! launcher's data folder only when asked, the game's folder never.
 //!
 //! Nothing here deletes a folder it didn't make: the install folder is always called
 //! [`APP_NAME`] ([`folder_for`]) and is removed with `remove_dir`, which only takes an empty one.
 //!
 //! Command lines (handled in `main` before the CLI parser, so MCP never sees them):
-//! `horizon-launcher-setup.exe` (window), `... setup --quiet [--dir <folder>] [--desktop-shortcut]`,
-//! `horizon-launcher.exe uninstall` (window), `... uninstall --quiet [--remove-data]`.
+//! `Horizon-Laucher-2-setup.exe` (window), `... setup --quiet [--dir <folder>] [--desktop-shortcut]`,
+//! `Horizon-Laucher-2.exe uninstall` (window), `... uninstall --quiet [--remove-data]`.
 use crate::backend;
 use crate::data_location::{self, Roots};
 use crate::shortcut;
@@ -79,7 +79,7 @@ fn args() -> Vec<String> {
     std::env::args().skip(1).collect()
 }
 
-/// Whether this binary is the setup: its file name starts with `horizon-launcher-setup` (the
+/// Whether this binary is the setup: its file name starts with `Horizon-Laucher-2-setup` (the
 /// release workflow copies the launcher under that name). `HORIZON_LAUNCHER_SETUP=1` forces it,
 /// for screenshots and tests.
 pub fn is_setup_exe() -> bool {
@@ -108,7 +108,7 @@ fn invocation() -> Invocation {
     classify(&args(), is_setup_exe())
 }
 
-/// `%LOCALAPPDATA%\Programs\Horizon Launcher`; `HORIZON_LAUNCHER_SETUP_DIR` replaces it (tests).
+/// `%LOCALAPPDATA%\Programs\Horizon Laucher 2`; `HORIZON_LAUNCHER_SETUP_DIR` replaces it (tests).
 pub fn default_dir() -> PathBuf {
     if let Some(dir) = std::env::var_os("HORIZON_LAUNCHER_SETUP_DIR").filter(|d| !d.is_empty()) {
         return folder_for(Path::new(&dir));
@@ -433,7 +433,7 @@ fn named(path: &Path, name: &str) -> bool {
 }
 
 /// Whether `data`, the folder [`backend::data_dir`] names, is one the launcher made, so that
-/// `--remove-data` may delete it: the default `horizon-launcher` folder, or the `launcher` folder
+/// `--remove-data` may delete it: the retained legacy data folder, or the `launcher` folder
 /// of a moved data location, which the move lays out as `<folder>\launcher`, `\game` and `\build`.
 fn made_by_launcher(data: &Path, location: Option<&Roots>) -> bool {
     let laid_out = location.is_some_and(|r| r.launcher == data && named(&r.launcher, "launcher"));
@@ -450,11 +450,7 @@ fn builds_are_launchers(builds: &Path, data: &Path, location: Option<&Roots>) ->
 pub fn uninstall(remove_data: bool, progress: impl Fn(Step, f32)) -> Result<Vec<String>, String> {
     let dir = registered()
         .ok_or_else(|| {
-            crate::i18n::tr(if cfg!(horizon_fork_launcher) {
-                "Horizon Fork Launcher (arismoko) is not installed for this account."
-            } else {
-                "Horizon Launcher is not installed for this account."
-            })
+            crate::i18n::tr("Horizon Laucher 2 is not installed for this account.")
             .to_string()
         })?
         .dir;
@@ -628,23 +624,11 @@ mod tests {
     fn the_install_folder_is_always_ours() {
         assert_eq!(
             folder_for(Path::new(r"C:\Games")),
-            PathBuf::from(if cfg!(horizon_fork_launcher) {
-                r"C:\Games\Horizon Fork Launcher (arismoko)"
-            } else {
-                r"C:\Games\Horizon Launcher"
-            })
+            PathBuf::from(r"C:\Games\Horizon Laucher 2")
         );
         assert_eq!(
-            folder_for(Path::new(if cfg!(horizon_fork_launcher) {
-                r"C:\Games\horizon fork launcher (arismoko)"
-            } else {
-                r"C:\Games\horizon launcher"
-            })),
-            PathBuf::from(if cfg!(horizon_fork_launcher) {
-                r"C:\Games\horizon fork launcher (arismoko)"
-            } else {
-                r"C:\Games\horizon launcher"
-            })
+            folder_for(Path::new(r"C:\Games\horizon laucher 2")),
+            PathBuf::from(r"C:\Games\horizon laucher 2")
         );
     }
 
@@ -732,10 +716,10 @@ mod tests {
             .map_or(temp.clone(), PathBuf::from);
         let dir = temp.join(format!("horizon-link-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
-        let exe = dir.join("Horizon Launcher").join("horizon-launcher.exe");
+        let exe = dir.join("Horizon Laucher 2").join("Horizon-Laucher-2.exe");
         fs::create_dir_all(exe.parent().unwrap()).unwrap();
         fs::write(&exe, b"x").unwrap();
-        let link = dir.join("Horizon Launcher.lnk");
+        let link = dir.join("Horizon Laucher 2.lnk");
         write_link(&link, &exe).unwrap();
         // The bug this guards: a link whose target the shell read as empty, so a double click did nothing.
         assert_eq!(
@@ -746,7 +730,7 @@ mod tests {
         assert!(points_to(&link, &exe));
         assert!(!points_to(
             &link,
-            Path::new(r"C:\Other\horizon-launcher.exe")
+            Path::new(r"C:\Other\Horizon-Laucher-2.exe")
         ));
         let _ = fs::remove_dir_all(&dir);
     }

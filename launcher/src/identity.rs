@@ -5,34 +5,31 @@ macro_rules! identity {
     )*};
 }
 identity! {
-    VERSION_PREFIX: "horizon-launcher " => "horizon-fork-launcher ",
-    DESKTOP_ENTRY: "horizon-launcher.desktop" => "io.github.arismoko.horizonfork.launcher.desktop",
-    WINDOW_TITLE: "Horizon" => "Horizon Fork Launcher (arismoko)",
-    QUIT_LABEL: "Quit Horizon Launcher" => "Quit Horizon Fork Launcher (arismoko)",
-    DISPLAY_NAME: "Horizon Launcher" => "Horizon Fork Launcher (arismoko)",
-    EXECUTABLE: "horizon-launcher" => "horizon-fork-launcher",
-    WINDOWS_EXECUTABLE: "horizon-launcher.exe" => "horizon-fork-launcher.exe",
-    WINDOWS_EXECUTABLE_PREFIX: "horizon-launcher.exe." => "horizon-fork-launcher.exe.",
-    APP_ID: "horizon-launcher" => "io.github.arismoko.horizonfork.launcher",
-    KEYCHAIN_SERVICE: "dev.playhorizon.launcher" => "io.github.arismoko.horizonfork.launcher",
-    LOCATION_FOLDER: "horizon-launcher-location" => "horizon-fork-arismoko-location",
-    LAUNCHER_FOLDER: "horizon-launcher" => "horizon-fork-arismoko/launcher",
-    GAME_FOLDER: "horizon" => "horizon-fork-arismoko/game",
-    PUBLISHER: "Horizon" => "arismoko",
-    UNINSTALL_KEY: "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\HorizonLauncher" => "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\ArismokoHorizonForkLauncher",
-    INSTALL_KEY: "Software\\Horizon\\Launcher" => "Software\\ArismokoHorizonFork\\Launcher",
-    REGISTRY_PARENT: "Software\\Horizon" => "Software\\ArismokoHorizonFork",
-    UNINSTALL_PREFIX: "horizon-launcher-uninstall-" => "horizon-fork-launcher-uninstall-",
-    SETUP_PREFIX: "horizon-launcher-setup" => "horizon-fork-launcher-setup",
-    PROCESS_FILTER: "IMAGENAME eq horizon-launcher.exe" => "IMAGENAME eq horizon-fork-launcher.exe",
+    VERSION_PREFIX: "horizon-laucher-2 " => "horizon-laucher-2 ",
+    DESKTOP_ENTRY: "horizon-laucher-2.desktop" => "horizon-laucher-2.desktop",
+    WINDOW_TITLE: "Horizon Laucher 2" => "Horizon Laucher 2",
+    QUIT_LABEL: "Quit Horizon Laucher 2" => "Quit Horizon Laucher 2",
+    DISPLAY_NAME: "Horizon Laucher 2" => "Horizon Laucher 2",
+    EXECUTABLE: "horizon-laucher-2" => "horizon-laucher-2",
+    WINDOWS_EXECUTABLE: "Horizon-Laucher-2.exe" => "Horizon-Laucher-2.exe",
+    WINDOWS_EXECUTABLE_PREFIX: "Horizon-Laucher-2.exe." => "Horizon-Laucher-2.exe.",
+    APP_ID: "dev.horizon.laucher2" => "dev.horizon.laucher2",
+    KEYCHAIN_SERVICE: "io.github.arismoko.horizonfork.launcher" => "io.github.arismoko.horizonfork.launcher",
+    // Stable internal storage paths preserve existing installs, worlds, builds and settings.
+    LOCATION_FOLDER: "horizon-fork-arismoko-location" => "horizon-fork-arismoko-location",
+    LAUNCHER_FOLDER: "horizon-fork-arismoko/launcher" => "horizon-fork-arismoko/launcher",
+    GAME_FOLDER: "horizon-fork-arismoko/game" => "horizon-fork-arismoko/game",
+    PUBLISHER: "Horizon Laucher 2" => "Horizon Laucher 2",
+    UNINSTALL_KEY: "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\HorizonLaucher2" => "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\HorizonLaucher2",
+    INSTALL_KEY: "Software\\HorizonLaucher2\\Launcher" => "Software\\HorizonLaucher2\\Launcher",
+    REGISTRY_PARENT: "Software\\HorizonLaucher2" => "Software\\HorizonLaucher2",
+    UNINSTALL_PREFIX: "horizon-laucher-2-uninstall-" => "horizon-laucher-2-uninstall-",
+    SETUP_PREFIX: "Horizon-Laucher-2-setup" => "Horizon-Laucher-2-setup",
+    PROCESS_FILTER: "IMAGENAME eq Horizon-Laucher-2.exe" => "IMAGENAME eq Horizon-Laucher-2.exe",
 }
 
-/// Product home used by the Windows installer's About link.
-pub const ABOUT_URL: &str = if cfg!(horizon_fork_launcher) {
-    horizon_addresses::FORK_LAUNCHER_ABOUT
-} else {
-    horizon_addresses::LAUNCHER_ABOUT
-};
+/// Project page used by the Windows installer's About link; set by the release workflow.
+pub const ABOUT_URL: &str = env!("HORIZON_LAUNCHER_ABOUT_URL");
 
 /// The complete launcher-owned suffix, not just a generic leaf selected by an override.
 /// Uninstallation keeps the existing named-folder guard for relocated data as well.
@@ -62,16 +59,12 @@ mod tests {
         assert!(owns_launcher_data_dir(
             &profile.join(LAUNCHER_FOLDER.to_ascii_uppercase())
         ));
-        let other = if cfg!(horizon_fork_launcher) {
-            "horizon-launcher"
-        } else {
-            "horizon-fork-arismoko/launcher"
-        };
         for unowned in [
-            other,
+            "horizon-launcher",
+            "horizon-laucher-2/launcher",
             "launcher",
             "unrelated/launcher",
-            "not-horizon-fork-arismoko/launcher",
+            "not-horizon-laucher-2/launcher",
         ] {
             assert!(!owns_launcher_data_dir(&profile.join(unowned)), "{unowned}");
         }

@@ -128,24 +128,18 @@ mod tests {
         }
     }
 
-    const TASKLIST: &str = "\"horizon-launcher.exe\",\"4120\",\"Console\",\"1\",\"212,044 K\"\r\n\
-        \"Horizon-Launcher.exe\",\"9988\",\"Console\",\"1\",\"80,000 K\"\r\n\
-        \"horizon-launcher.exe\",\"4120\",\"Console\",\"1\",\"212,044 K\"\r\n\
-        \"horizon-launcher-setup.exe\",\"77\",\"Console\",\"1\",\"9,000 K\"\r\n";
+    const TASKLIST: &str = "\"Horizon-Laucher-2.exe\",\"4120\",\"Console\",\"1\",\"212,044 K\"\r\n\
+        \"Horizon-Laucher-2.exe\",\"9988\",\"Console\",\"1\",\"80,000 K\"\r\n\
+        \"Horizon-Laucher-2.exe\",\"4120\",\"Console\",\"1\",\"212,044 K\"\r\n\
+        \"Horizon-Laucher-2-setup.exe\",\"77\",\"Console\",\"1\",\"9,000 K\"\r\n";
 
     fn tasklist() -> String {
-        if cfg!(horizon_fork_launcher) {
-            TASKLIST
-                .replace("horizon-launcher", "horizon-fork-launcher")
-                .replace("Horizon-Launcher", "Horizon-Fork-Launcher")
-        } else {
-            TASKLIST.into()
-        }
+        TASKLIST.into()
     }
 
     #[test]
     fn a_running_launcher_is_found_but_not_this_process() {
-        // The uninstaller is itself `horizon-launcher.exe`: it must not ask itself to quit.
+        // The uninstaller is itself `Horizon-Laucher-2.exe`: it must not ask itself to quit.
         assert_eq!(other_launcher_pids(&tasklist(), 9988), vec![4120]);
         assert_eq!(other_launcher_pids(&tasklist(), 1), vec![4120, 9988]);
         assert_eq!(other_launcher_pids(&tasklist(), 4120), vec![9988]);
