@@ -13,6 +13,7 @@
   <a href="#android-status"><b>Android status</b></a> ·
   <a href="roadmap/starling.md"><b>Roadmap</b></a> ·
   <a href="#mods"><b>Mods</b></a> ·
+  <a href="#desktop-builds"><b>PC builds</b></a> ·
   <a href="#build-from-source"><b>Build from source</b></a> ·
   <a href="CONTRIBUTING.md"><b>Contributing</b></a> ·
   <a href="https://github.com/ludovic111/horizon"><b>Horizon</b></a>
@@ -105,9 +106,17 @@ Starling's old `.hnmod` mods and WebAssembly mods no longer run: mods made for t
 
 **Starling is moving to Sunrise's mod API.** The next Starling is built on Sunrise, and new mods should be made for Sunrise. Horizon mods that work on Starling today keep working, and so do the mods made for Starling 0.9.0.
 
+## Desktop builds
+
+This repository's Starling product is the Android port. The source tree also contains Horizon's desktop game client and its separate desktop launcher; the PC workflow builds those programs for Windows x64 and Linux x86_64. These are Horizon desktop builds, not a separate Starling PC edition.
+
+Push a commit or open a pull request to run [Desktop builds](.github/workflows/pc-build.yml). Download `pc-build-windows-x64` or `pc-build-linux-x86_64` from the successful run under GitHub **Actions**. The Windows ZIP contains the launcher installer and the game executable. The Linux artifact contains an AppImage and the game executable. These workflow artifacts are temporary build outputs, not GitHub Releases.
+
+The launcher is configured as Horizon Fork Launcher (arismoko) and uses `arismoko/horizon` for its release catalogue. Microsoft sign-in is only enabled when the repository has the `HORIZON_MSA_CLIENT_ID` Actions variable configured; without it, only the explicit offline single-player path remains, and that still needs compatible Horizon game files prepared locally. The bundled game executable is not standalone: import it onto an installed compatible Horizon base from the launcher's Versions page. Game files and Minecraft assets are not bundled. See [PC build instructions](docs/BUILD-PC.md) for local builds and first-run steps.
+
 ## Build from source
 
-For developers. Requirements: Rust 1.90 or newer with the `aarch64-linux-android` target, [cargo-ndk](https://github.com/bbqsrc/cargo-ndk), the Android SDK (build-tools 35.0.0, platform 36, NDK r28c), a JDK 25 and Python 3.10 or newer.
+For developers. Android requirements: Rust 1.90 or newer with the `aarch64-linux-android` target, [cargo-ndk](https://github.com/bbqsrc/cargo-ndk), the Android SDK (build-tools 35.0.0, platform 36, NDK r28c), a JDK 25 and Python 3.10 or newer.
 
 ```sh
 git clone -b starling https://github.com/starling-client/starling.git
