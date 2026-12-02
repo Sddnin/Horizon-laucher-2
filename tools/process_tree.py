@@ -216,6 +216,10 @@ def start_build_server():
 
 
 def _release(process):
+    # A mocked Popen can expose a truthy dynamic `job` attribute even on POSIX.
+    # Windows handles are created only by the Windows branch of popen().
+    if os.name != "nt":
+        return
     job = getattr(process, "job", None)
     if job:
         process.job = None

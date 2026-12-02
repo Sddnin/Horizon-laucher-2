@@ -159,6 +159,13 @@ jobs:
     permissions:
       contents: write
     steps:
+      # gh release create resolves repository metadata and --target from a local checkout.
+      # The build jobs upload binaries only; this job still needs the repository itself.
+      - name: Check out release commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
       - name: Download all platform builds
         uses: actions/download-artifact@v4
         with:

@@ -47,6 +47,12 @@ class Output:
 
 
 class ProcessTreeTests(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "POSIX cleanup has no Windows Job Object handles")
+    def test_release_ignores_a_job_attribute_on_posix(self):
+        # Mock objects can synthesize truthy attributes that a real POSIX Popen lacks.
+        process = type("MockProcess", (), {"job": object()})()
+        self.assertIsNone(process_tree._release(process))
+
     def start(self, arguments, tied=True):
         start = process_tree.popen if tied else subprocess.Popen
         process = start(arguments, stdout=subprocess.PIPE, text=True)

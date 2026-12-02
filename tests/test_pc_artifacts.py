@@ -15,6 +15,15 @@ PACKAGER = ROOT / "tools" / "package_pc_artifact.py"
 
 
 class PcArtifactTests(unittest.TestCase):
+    def test_release_job_checks_out_repository_before_using_gh(self) -> None:
+        workflow = (ROOT / ".github/workflows/pc-build.yml").read_text(encoding="utf-8")
+        release_job = workflow.split("  publish-release:", 1)[1]
+        checkout = release_job.find("uses: actions/checkout@v4")
+        release_command = release_job.find("\n            gh release create")
+        self.assertGreaterEqual(checkout, 0, "release job needs a local git checkout")
+        self.assertGreaterEqual(release_command, 0, "release job must create a release")
+        self.assertLess(checkout, release_command, "checkout must run before the GitHub CLI release command")
+
     def run_packager(self, *arguments: str) -> None:
         subprocess.run(
             [sys.executable, str(PACKAGER), *arguments],
