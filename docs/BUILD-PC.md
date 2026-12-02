@@ -1,15 +1,21 @@
-# Build the desktop version
+# Build and download the desktop version
 
-This source tree contains two separate desktop programs: `horizon-client` (the game executable) and `horizon-launcher` (the desktop launcher). The project README's primary Starling product is still the Android port; these PC builds use the Horizon desktop client and the Horizon Fork Launcher already present in this repository. They are not an official Minecraft product or an official Mojang/Microsoft release.
+This repository contains two separate desktop programs: `horizon-client` (the game executable) and `horizon-launcher` (the desktop launcher). These PC builds use the Horizon desktop client and the Horizon Fork Launcher already present in this source tree. They are an unofficial community build, not an official Minecraft product or a Mojang/Microsoft release.
 
-## Build from GitHub Actions
+## Automatic build and direct downloads
 
-The workflow [desktop builds](../.github/workflows/pc-build.yml) runs on pushes, pull requests, and manual dispatches. It creates two downloadable artifacts:
+The GitHub Actions workflow `desktop builds` compiles Windows x64 and Linux x86_64 whenever code is pushed, and also runs for pull requests and manual dispatches. A successful run always uploads build artifacts in **Actions**.
 
-- `pc-build-windows-x64`: a ZIP containing the launcher, its Windows setup executable, the game executable, the licences, and checksums.
-- `pc-build-linux-x86_64`: a tarball containing the Linux AppImage, the game executable, the licences, and checksums. The AppImage is also uploaded separately for convenient download.
+When a push reaches the repository's default branch, the workflow also refreshes a rolling prerelease named **Latest PC build** with the stable tag `pc-latest`. Open **GitHub → Releases → Latest PC build** to download the files directly. Pushing a version tag such as `v1.0.0` creates a versioned release with the same assets.
 
-To download a build, open the repository's **Actions** tab, select **desktop builds**, open a successful run, then download the artifact for your operating system. GitHub artifacts are temporary build outputs, not GitHub Releases.
+Windows release files include:
+
+- `horizon-fork-launcher-setup.exe`: the graphical per-user installer for the launcher. This is the normal file to download and run first.
+- `horizon-fork-launcher.exe`: the portable launcher executable.
+- `horizon-client.exe`: the game executable. It is not a complete game installation and should be imported into the launcher against a compatible prepared Horizon base.
+- `horizon-fork-pc-windows-x64.zip`: all Windows executables, instructions, licenses, notices, and checksums in one package.
+
+The `.sha256` sidecars are provided for verifying that downloads were not corrupted. GitHub Releases are published only from the default branch or a version tag, not from pull requests or arbitrary feature branches.
 
 ## Build locally
 
@@ -26,29 +32,20 @@ Build both executables from the repository root:
 
 ```sh
 cargo build --locked --release -p horizon-game --bin horizon-client
-cargo build --locked --release --manifest-path launcher/Cargo.toml --bin horizon-launcher
+cargo build --release --manifest-path launcher/Cargo.toml --bin horizon-launcher
 ```
 
-The launcher in this tree is configured as **Horizon Fork Launcher (arismoko)** and reads its release catalogue from `arismoko/horizon`. Keep `HORIZON_LAUNCHER_REPOSITORY=arismoko/horizon` when building it so its icon and executable identity match the fork configuration. For example, on PowerShell:
+The launcher in this tree is configured as **Horizon Fork Launcher (arismoko)** and reads its release catalogue from `arismoko/horizon`. Keep `HORIZON_LAUNCHER_REPOSITORY=arismoko/horizon` when building it so its icon and executable identity match the fork configuration. The launcher is a separate Cargo workspace; its checked-in `launcher/Cargo.lock` currently needs Cargo to reconcile changes in local path crates, so do not pass `--locked` to the launcher build. The game client continues to use the root `Cargo.lock` with `--locked`. For example, on PowerShell:
 
 ```powershell
 $env:HORIZON_LAUNCHER_REPOSITORY = "arismoko/horizon"
-cargo build --locked --release --manifest-path launcher/Cargo.toml --bin horizon-launcher
-```
-
-On Linux, the AppImage packaging used by CI is:
-
-```sh
-python3 tools/stage_launcher_packaging.py "$RUNNER_TEMP/fork-packaging" --repository arismoko/horizon
-version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' launcher/Cargo.toml | head -1)"
-bash "$RUNNER_TEMP/fork-packaging/linux/appimage.sh" \
-  launcher/target/release/horizon-launcher "$version" dist
+cargo build --release --manifest-path launcher/Cargo.toml --bin horizon-launcher
 ```
 
 ## First run and game files
 
-The bundle is not a standalone, ready-to-play Minecraft installation. Start the launcher first. Before importing the bundled `horizon-client`, install or select a compatible Horizon release, Nightly, or local developer base whose game files are already prepared. In **Versions → Import a game build**, select the bundled `horizon-client[.exe]`; the imported build reuses the selected base's game files. Start the imported build from the launcher rather than opening the executable directly.
+Run `horizon-fork-launcher-setup.exe` to install the launcher for the current Windows user, or run `horizon-fork-launcher.exe` as a portable launcher. Before importing the bundled `horizon-client.exe`, install or select a compatible Horizon release, Nightly, or local developer base whose game files are already prepared. In **Versions → Import a game build**, select the bundled game executable; the imported build reuses the selected base's game files. Start the imported build from the launcher rather than opening `horizon-client.exe` directly.
 
-Without `HORIZON_MSA_CLIENT_ID`, Microsoft sign-in and ownership verification are unavailable. The remaining offline single-player path still requires compatible game files to have already been prepared locally. Minecraft jars, libraries, assets, worlds, account tokens, and player data are deliberately not included in the build artifact and must not be committed to this repository.
+A valid Microsoft application client ID must be configured as the GitHub repository variable `HORIZON_MSA_CLIENT_ID` when building (or supplied as the runtime environment variable). Without it, Microsoft sign-in is not configured and the launcher blocks Play; this CI build does **not** provide an offline single-player bypass. Players must sign in with a Microsoft account that owns Minecraft: Java Edition. Minecraft jars, libraries, assets, worlds, account tokens, and player data are deliberately not included in the build artifact and must not be committed to this repository.
 
 The Windows builds are not Authenticode-signed. Windows may display a SmartScreen or unknown-publisher warning. The provided SHA-256 files detect accidental corruption, but a checksum alone does not prove who published a binary.

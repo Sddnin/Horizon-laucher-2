@@ -62,6 +62,19 @@ class PcArtifactTests(unittest.TestCase):
                 (out / f"{bundle.name}.sha256").read_text().split()[0],
                 hashlib.sha256(bundle.read_bytes()).hexdigest(),
             )
+            # Each executable is also a standalone GitHub Release asset, not hidden
+            # only inside the ZIP. Verify its detached checksum as well.
+            for filename in (
+                "horizon-client.exe",
+                "horizon-fork-launcher.exe",
+                "horizon-fork-launcher-setup.exe",
+            ):
+                published = out / filename
+                self.assertTrue(published.is_file())
+                self.assertEqual(
+                    (out / f"{filename}.sha256").read_text().split()[0],
+                    hashlib.sha256(published.read_bytes()).hexdigest(),
+                )
 
     def test_linux_bundle_contains_appimage_and_game_only(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

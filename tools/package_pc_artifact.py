@@ -51,10 +51,11 @@ IMPORTANT
 - Minecraft Java Edition jars, libraries, assets, worlds, settings, and account
   tokens are NOT included. The launcher prepares game files from Minecraft Java
   Edition files you own. Keep those files on your computer.
-- Microsoft sign-in is available only when the build repository supplies the
-  authorized `HORIZON_MSA_CLIENT_ID` Actions variable. Without it, this build
-  cannot sign in or verify ownership; use the explicit offline single-player
-  mode with locally prepared files.
+- A valid Microsoft application client ID must be supplied through the build
+  repository's `HORIZON_MSA_CLIENT_ID` Actions variable, or as a runtime
+  environment variable. Without it, Microsoft sign-in is not configured and
+  the launcher blocks Play. This CI build has no offline single-player bypass.
+  Players must sign in with a Microsoft account that owns Minecraft: Java Edition.
 - This is an unofficial community build. It is not approved by or affiliated
   with Mojang or Microsoft.
 - The Windows executable is not Authenticode-signed. Windows SmartScreen may
@@ -132,10 +133,21 @@ def main() -> None:
         archive_name = "horizon-fork-pc-windows-x64.zip"
         with tempfile.TemporaryDirectory(prefix="horizon-pc-", dir=out) as temporary:
             stage = Path(temporary)
-            copy_executable(game, stage / "horizon-client.exe")
-            copy_executable(launcher, stage / "horizon-fork-launcher.exe")
-            # The launcher's Windows setup wizard is selected by the executable's filename.
-            copy_executable(launcher, stage / "horizon-fork-launcher-setup.exe")
+            # Put directly downloadable executables in dist as well as inside the full ZIP.
+            # The setup filename is significant: installer.rs detects this prefix to open
+            # the installation wizard instead of the normal launcher window.
+            windows_executables = {
+                "horizon-client.exe": game,
+                "horizon-fork-launcher.exe": launcher,
+                "horizon-fork-launcher-setup.exe": launcher,
+            }
+            for filename, source in windows_executables.items():
+                published = out / filename
+                copy_executable(source, published)
+                (out / f"{filename}.sha256").write_text(
+                    f"{sha256(published)}  {filename}\n", encoding="utf-8"
+                )
+                copy_executable(published, stage / filename)
             shutil.copy2(ROOT / "LICENSE", stage / "LICENSE")
             shutil.copy2(ROOT / "LICENSES" / "MIT-Horizon.txt", stage / "MIT-Horizon.txt")
             shutil.copy2(ROOT / "THIRD_PARTY_NOTICES.md", stage / "THIRD_PARTY_NOTICES.md")
