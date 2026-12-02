@@ -24,7 +24,7 @@ identity! {
     INSTALL_KEY: "Software\\HorizonLaucher2\\Launcher" => "Software\\HorizonLaucher2\\Launcher",
     REGISTRY_PARENT: "Software\\HorizonLaucher2" => "Software\\HorizonLaucher2",
     UNINSTALL_PREFIX: "horizon-laucher-2-uninstall-" => "horizon-laucher-2-uninstall-",
-    SETUP_PREFIX: "Horizon-Laucher-2-setup" => "Horizon-Laucher-2-setup",
+    SETUP_PREFIX: "horizon-laucher-2-setup" => "horizon-laucher-2-setup",
     PROCESS_FILTER: "IMAGENAME eq Horizon-Laucher-2.exe" => "IMAGENAME eq Horizon-Laucher-2.exe",
 }
 
@@ -68,5 +68,16 @@ mod tests {
         ] {
             assert!(!owns_launcher_data_dir(&profile.join(unowned)), "{unowned}");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::SETUP_PREFIX;
+
+    #[test]
+    fn the_published_windows_setup_name_matches_its_prefix() {
+        let filename = "Horizon-Laucher-2-setup-PC-Windows-x64.exe";
+        assert!(filename.to_ascii_lowercase().starts_with(SETUP_PREFIX));
     }
 }

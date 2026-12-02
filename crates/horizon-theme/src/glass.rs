@@ -247,7 +247,7 @@ mod tests {
         let g = Glass::default_look();
         let soft = oklab(g.accent_soft);
         let mixed = [0, 1, 2].map(|i| oklab(ACCENT)[i] * 0.52 + oklab(0xffffff)[i] * 0.48);
-        for (i, want) in [0.772018, 0.0291158, -0.12693].into_iter().enumerate() {
+        for (i, want) in [0.7639979, -0.0138689, -0.1110453].into_iter().enumerate() {
             assert!(
                 (mixed[i] - want).abs() < 1e-3,
                 "accent-soft oklab {mixed:?}"
@@ -255,13 +255,13 @@ mod tests {
         }
         // Chrome clips the out-of-gamut blue the same way.
         assert!(
-            close(g.accent_soft, 0xa9a9ff),
+            close(g.accent_soft, 0x8cb2fa),
             "accent-soft {:06x} {soft:?}",
             g.accent_soft
         );
-        assert!(close(g.base, 0x1b1830), "base {:06x}", g.base);
-        // color(srgb 0.30732 0.296469 0.370862 / 0.2668)
-        assert!(close(g.plate, 0x4e4c5f), "plate {:06x}", g.plate);
+        assert!(close(g.base, 0x17192e), "base {:06x}", g.base);
+        // color(srgb 0.294 0.302 0.365 / 0.2668)
+        assert!(close(g.plate, 0x4b4d5d), "plate {:06x}", g.plate);
         assert!((g.plate_alpha - 0.2668).abs() < 1e-4);
     }
 

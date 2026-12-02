@@ -81,7 +81,7 @@ Description: Horizon Laucher 2 desktop game launcher
  A desktop launcher for preparing and starting Horizon game builds.
 CONTROL
 chmod 0755 "$deb/DEBIAN"
-dpkg-deb --build --root-owner-group "$deb" "$out/Horizon-Laucher-2_${version}_amd64.deb" >/dev/null
+dpkg-deb --build --root-owner-group "$deb" "$out/Horizon-Laucher-2-PC-Ubuntu_${version}_amd64.deb" >/dev/null
 
 # RPM's automatic ELF dependency generator adds the exact SONAME requirements for this binary.
 rpm_top="$work/rpmbuild"
@@ -133,9 +133,9 @@ SPEC
 rpmbuild --define "_topdir $rpm_top" -bb "$rpm_top/SPECS/horizon-laucher-2.spec" >/dev/null
 rpm_file=$(find "$rpm_top/RPMS" -type f -name 'horizon-laucher-2-*.x86_64.rpm' -print -quit)
 [[ -n "$rpm_file" && -s "$rpm_file" ]] || { echo "rpmbuild did not produce the x86_64 package" >&2; exit 1; }
-cp "$rpm_file" "$out/Horizon-Laucher-2-${version}-1.x86_64.rpm"
+cp "$rpm_file" "$out/Horizon-Laucher-2-PC-Fedora-${version}-1.x86_64.rpm"
 
-for package in "$out/Horizon-Laucher-2_${version}_amd64.deb" "$out/Horizon-Laucher-2-${version}-1.x86_64.rpm"; do
+for package in "$out/Horizon-Laucher-2-PC-Ubuntu_${version}_amd64.deb" "$out/Horizon-Laucher-2-PC-Fedora-${version}-1.x86_64.rpm"; do
   sha256sum "$package" > "$package.sha256"
   file "$package"
 done

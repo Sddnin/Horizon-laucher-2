@@ -576,7 +576,7 @@ def main():
     add_code(out / "base.apk", libraries, dex, out / "unsigned.apk", args.abi)
     aligned = out / "aligned.apk"
     run(tool(build_tools, "zipalign"), "-P", "16", "-f", "4", out / "unsigned.apk", aligned)
-    apk_name = "Horizon-Laucher-2" + (f"-{variant}" if variant else "")
+    apk_name = "Horizon-Laucher-2-Android" + (f"-{variant}" if variant else "")
     apk = out / f"{apk_name}-{VERSION_NAME}-{args.abi}.apk"
     sign(build_tools, aligned, apk, out)
     print(apk)

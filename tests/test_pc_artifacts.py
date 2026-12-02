@@ -49,13 +49,13 @@ class PcArtifactTests(unittest.TestCase):
                 "--out", str(out),
             )
 
-            bundle = out / "horizon-fork-pc-windows-x64.zip"
+            bundle = out / "Horizon-Laucher-2-PC-Windows-x64.zip"
             with zipfile.ZipFile(bundle) as archive:
                 names = set(archive.namelist())
                 self.assertTrue({
                     "horizon-client.exe",
-                    "horizon-fork-launcher.exe",
-                    "horizon-fork-launcher-setup.exe",
+                    "Horizon-Laucher-2.exe",
+                    "Horizon-Laucher-2-setup.exe",
                     "LICENSE",
                     "MIT-Horizon.txt",
                     "THIRD_PARTY_NOTICES.md",
@@ -63,20 +63,19 @@ class PcArtifactTests(unittest.TestCase):
                     "SHA256SUMS",
                 }.issubset(names))
                 self.assertEqual(
-                    archive.read("horizon-fork-launcher.exe"),
-                    archive.read("horizon-fork-launcher-setup.exe"),
+                    archive.read("Horizon-Laucher-2.exe"),
+                    archive.read("Horizon-Laucher-2-setup.exe"),
                 )
                 self.assertNotIn("assets/", "\n".join(names))
             self.assertEqual(
                 (out / f"{bundle.name}.sha256").read_text().split()[0],
                 hashlib.sha256(bundle.read_bytes()).hexdigest(),
             )
-            # Each executable is also a standalone GitHub Release asset, not hidden
-            # only inside the ZIP. Verify its detached checksum as well.
+            # The launcher and setup executable are standalone release assets;
+            # the game binary intentionally stays inside the complete PC bundle.
             for filename in (
-                "horizon-client.exe",
-                "horizon-fork-launcher.exe",
-                "horizon-fork-launcher-setup.exe",
+                "Horizon-Laucher-2-PC-Windows-x64.exe",
+                "Horizon-Laucher-2-setup-PC-Windows-x64.exe",
             ):
                 published = out / filename
                 self.assertTrue(published.is_file())
@@ -89,7 +88,7 @@ class PcArtifactTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             game = root / "horizon-client"
-            appimage = root / "horizon-fork-launcher-linux-x86_64.AppImage"
+            appimage = root / "Horizon-Laucher-2-PC-Linux-x86_64.AppImage"
             out = root / "dist"
             game.write_bytes(b"game test binary")
             appimage.write_bytes(b"AppImage test binary")
@@ -101,7 +100,7 @@ class PcArtifactTests(unittest.TestCase):
                 "--out", str(out),
             )
 
-            bundle = out / "horizon-fork-pc-linux-x86_64.tar.gz"
+            bundle = out / "Horizon-Laucher-2-PC-Linux-x86_64.tar.gz"
             with tarfile.open(bundle, "r:gz") as archive:
                 names = set(archive.getnames())
                 self.assertTrue({

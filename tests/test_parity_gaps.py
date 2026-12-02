@@ -44,8 +44,13 @@ class ReadmeTests(unittest.TestCase):
 
     def test_the_readme_agrees_with_itself(self):
         text = README.read_text(encoding="utf-8")
-        if re.search(r"^# Starling$", text, re.M):
-            self.skipTest("Starling's README is its own: Horizon's gap block and badge are not in it")
+        if not pg.LINE.search(text):
+            # This branded app README intentionally documents release artifacts and setup,
+            # not the upstream Horizon repository's GitHub issue ledger.
+            self.assertIn("## Release files", text)
+            self.assertIn("## Publish a release", text)
+            self.assertNotRegex(text, r"(?im)^#+ .*parity[^\n]*\d%")
+            return
         total, counts = pg.written(text)
         self.assertEqual(len(counts), len(pg.ISSUES))
         self.assertEqual(total, sum(counts), "the README's gap total is the sum of its areas")

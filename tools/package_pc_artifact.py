@@ -13,7 +13,7 @@ Windows:
 Linux:
   python tools/package_pc_artifact.py --platform linux-x86_64 \
       --game-binary target/release/horizon-client \
-      --appimage dist/horizon-laucher-2-linux-x86_64.AppImage --out dist
+      --appimage dist/Horizon-Laucher-2-PC-Linux-x86_64.AppImage --out dist
 """
 from __future__ import annotations
 
@@ -28,20 +28,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-README = """Horizon Laucher 2 for Windows
+README = """Horizon Laucher 2 PC build
 
 This is an experimental desktop build of the Horizon game client and its
 Horizon Laucher 2, built from the Horizon source tree.
 
 START HERE
-- Windows: run Horizon-Laucher-2-setup.exe and follow the installer.
+- Windows x64 (PC): run Horizon-Laucher-2-setup.exe and follow the installer.
   To run the already-extracted launcher without installing, use
   Horizon-Laucher-2.exe.
-- Linux AppImage: run `chmod +x horizon-laucher-2-linux-x86_64.AppImage`, then
+- Linux x86_64 (PC): run `chmod +x Horizon-Laucher-2-PC-Linux-x86_64.AppImage`, then
   launch the AppImage.
-- Debian/Ubuntu: install `Horizon-Laucher-2_VERSION_amd64.deb` with
-  `sudo apt install ./Horizon-Laucher-2_VERSION_amd64.deb`.
-- Fedora/RHEL/openSUSE: install the RPM with `sudo dnf install ./Horizon-Laucher-2-VERSION-1.x86_64.rpm`
+- Debian/Ubuntu x86_64 (PC): install `Horizon-Laucher-2-PC-Ubuntu_VERSION_amd64.deb` with
+  `sudo apt install ./Horizon-Laucher-2-PC-Ubuntu_VERSION_amd64.deb`.
+- Fedora/RHEL/openSUSE x86_64 (PC): install the RPM with `sudo dnf install ./Horizon-Laucher-2-PC-Fedora-VERSION-1.x86_64.rpm`
   (use the distribution's package manager if it is not dnf).
 
 The bundle also contains the game executable (`horizon-client.exe`). It is not
@@ -141,16 +141,16 @@ def main() -> None:
             # The setup filename is significant: installer.rs detects this prefix to open
             # the installation wizard instead of the normal launcher window.
             windows_executables = {
-                "Horizon-Laucher-2.exe": launcher,
-                "Horizon-Laucher-2-setup.exe": launcher,
+                "Horizon-Laucher-2-PC-Windows-x64.exe": "Horizon-Laucher-2.exe",
+                "Horizon-Laucher-2-setup-PC-Windows-x64.exe": "Horizon-Laucher-2-setup.exe",
             }
-            for filename, source in windows_executables.items():
-                published = out / filename
-                copy_executable(source, published)
-                (out / f"{filename}.sha256").write_text(
-                    f"{sha256(published)}  {filename}\n", encoding="utf-8"
+            for published_name, bundle_name in windows_executables.items():
+                published = out / published_name
+                copy_executable(launcher, published)
+                (out / f"{published_name}.sha256").write_text(
+                    f"{sha256(published)}  {published_name}\n", encoding="utf-8"
                 )
-                copy_executable(published, stage / filename)
+                copy_executable(published, stage / bundle_name)
             # Preserve the engine's expected client filename inside the full bundle.
             copy_executable(game, stage / "horizon-client.exe")
             shutil.copy2(ROOT / "LICENSE", stage / "LICENSE")
@@ -172,7 +172,7 @@ def main() -> None:
         with tempfile.TemporaryDirectory(prefix="horizon-pc-", dir=out) as temporary:
             stage = Path(temporary)
             copy_executable(game, stage / "horizon-client")
-            copy_executable(appimage, stage / "horizon-laucher-2-linux-x86_64.AppImage")
+            copy_executable(appimage, stage / appimage.name)
             shutil.copy2(ROOT / "LICENSE", stage / "LICENSE")
             shutil.copy2(ROOT / "LICENSES" / "MIT-Horizon.txt", stage / "MIT-Horizon.txt")
             shutil.copy2(ROOT / "THIRD_PARTY_NOTICES.md", stage / "THIRD_PARTY_NOTICES.md")

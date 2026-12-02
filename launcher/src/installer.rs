@@ -1,7 +1,8 @@
 //! Per-user setup on Windows, no administrator needed.
 //!
-//! `Horizon-Laucher-2-setup.exe` (the launcher's own binary under another name, made by the
-//! release workflow) copies itself to `%LOCALAPPDATA%\Programs\Horizon Laucher 2\Horizon-Laucher-2.exe`,
+//! `Horizon-Laucher-2-setup-PC-Windows-x64.exe` (the published platform-specific name; the ZIP
+//! contains the same binary as `Horizon-Laucher-2-setup.exe`) copies itself to
+//! `%LOCALAPPDATA%\Programs\Horizon Laucher 2\Horizon-Laucher-2.exe`,
 //! makes the Start menu shortcut (and the desktop one if asked) and the Uninstall entry under HKCU,
 //! and starts the installed copy. `Horizon-Laucher-2.exe uninstall` takes it all away again: the
 //! launcher's data folder only when asked, the game's folder never.
@@ -10,7 +11,8 @@
 //! [`APP_NAME`] ([`folder_for`]) and is removed with `remove_dir`, which only takes an empty one.
 //!
 //! Command lines (handled in `main` before the CLI parser, so MCP never sees them):
-//! `Horizon-Laucher-2-setup.exe` (window), `... setup --quiet [--dir <folder>] [--desktop-shortcut]`,
+//! `Horizon-Laucher-2-setup.exe` in the ZIP or `...-setup-PC-Windows-x64.exe` as a release asset
+//! (window), `... setup --quiet [--dir <folder>] [--desktop-shortcut]`,
 //! `Horizon-Laucher-2.exe uninstall` (window), `... uninstall --quiet [--remove-data]`.
 use crate::backend;
 use crate::data_location::{self, Roots};
@@ -79,8 +81,8 @@ fn args() -> Vec<String> {
     std::env::args().skip(1).collect()
 }
 
-/// Whether this binary is the setup: its file name starts with `Horizon-Laucher-2-setup` (the
-/// release workflow copies the launcher under that name). `HORIZON_LAUNCHER_SETUP=1` forces it,
+/// Whether this binary is the setup: its file name starts with `Horizon-Laucher-2-setup` (both
+/// the published `...-setup-PC-Windows-x64.exe` and the ZIP copy use that prefix). `HORIZON_LAUNCHER_SETUP=1` forces it,
 /// for screenshots and tests.
 pub fn is_setup_exe() -> bool {
     if std::env::var_os("HORIZON_LAUNCHER_SETUP").is_some_and(|v| v.to_string_lossy() == "1") {
