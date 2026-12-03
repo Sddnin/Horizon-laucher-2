@@ -1,7 +1,7 @@
 //! Linux: the launcher puts itself in the applications menu. It writes
-//! `applications/horizon-launcher.desktop` (pointing at wherever the binary is now) and Horizon's
+//! `applications/horizon-laucher-2.desktop` (pointing at wherever the binary is now) and Horizon's
 //! icon into the `hicolor` theme, under `$XDG_DATA_HOME` (`~/.local/share` by default), so no root
-//! is needed; `horizon.desktop` (hidden from menus) gives the game's window its icon on Wayland.
+//! is needed; a separate hidden game entry gives the game's window its icon on Wayland.
 //! A release build writes it when it starts only if there is no entry yet or the one there starts
 //! a program that is gone ([`repair`]), so a development or test build never takes over a working
 //! entry. Turning the Settings switch on (or `horizon-launcher desktop-entry`) points it at this
@@ -90,7 +90,7 @@ const ICONS: [(&str, &[u8]); 9] = [
 
 const LAUNCHER_ENTRY: &str = crate::identity::DESKTOP_ENTRY;
 const GAME_ENTRY: &str = if cfg!(horizon_fork_launcher) {
-    "horizon-laucher-2.desktop"
+    "horizon-laucher-2-game.desktop"
 } else {
     "horizon.desktop"
 };
@@ -332,6 +332,29 @@ mod tests {
         } else {
             "Icon=horizon\n"
         }));
+    }
+
+    #[test]
+    fn launcher_and_game_have_distinct_desktop_entries() {
+        assert_ne!(LAUNCHER_ENTRY, GAME_ENTRY);
+
+        let data = std::env::temp_dir().join(format!(
+            "horizon-desktop-distinct-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&data);
+        install_in(&data, Path::new("/opt/horizon-laucher-2")).unwrap();
+
+        let launcher = fs::read_to_string(data.join("applications").join(LAUNCHER_ENTRY)).unwrap();
+        let game = fs::read_to_string(data.join("applications").join(GAME_ENTRY)).unwrap();
+        assert!(launcher.contains("Exec=\"/opt/horizon-laucher-2\"\n"));
+        assert!(game.contains("Exec=horizon-client\n"));
+        assert!(game.contains("NoDisplay=true\n"));
+
+        remove_in(&data).unwrap();
+        assert!(!data.join("applications").join(LAUNCHER_ENTRY).exists());
+        assert!(!data.join("applications").join(GAME_ENTRY).exists());
+        let _ = fs::remove_dir_all(&data);
     }
 
     #[test]

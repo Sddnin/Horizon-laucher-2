@@ -1,7 +1,6 @@
-//! The launcher's languages: English (the strings in the code), French, Russian, German and
-//! Spanish, the languages Horizon's own game menus have, Simplified Chinese, Ukrainian,
-//! Polish, Brazilian Portuguese, Japanese, Turkish, Korean and Croatian. A table per language (`launcher/lang/<code>.json`) maps each English string to its
-//! translation; a string the table lacks shows in English.
+//! The launcher's languages: English plus 86 other locales (`Language::ALL`). Each locale has a
+//! table in `launcher/lang/<code>.json` mapping English strings to translations. Tables may be
+//! partial; a string a table lacks falls back to English.
 //!
 //! The language follows the system's unless the player picks one in Settings
 //! (`Settings::language`). Translations are Horizon's own, written for this launcher.

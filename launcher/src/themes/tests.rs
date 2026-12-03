@@ -1,6 +1,12 @@
 use super::*;
 use horizon_theme::night::{DAWN, NIGHT};
 
+#[test]
+fn new_installs_default_to_horizon_blue() {
+    assert_eq!(Accent::default(), Accent::BLUE);
+    assert_eq!(Accent::default().hex(), "#2563eb");
+}
+
 fn blend(top: u32, under: u32, alpha: f32) -> u32 {
     let channel = |shift: u32| {
         let (a, b) = ((top >> shift & 0xff) as f32, (under >> shift & 0xff) as f32);

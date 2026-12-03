@@ -15,6 +15,36 @@ PACKAGER = ROOT / "tools" / "package_pc_artifact.py"
 
 
 class PcArtifactTests(unittest.TestCase):
+    def test_android_host_tool_install_does_not_inherit_target_link_flags(self) -> None:
+        workflow = (ROOT / ".github/workflows/pc-build.yml").read_text(encoding="utf-8")
+        android_job = workflow.split("  android-apk:", 1)[1]
+        install_step = android_job.split("- name: Install the pinned Rust toolchain and cargo-ndk", 1)[1]
+        install_step = install_step.split("      - uses: Swatinem/rust-cache@v2", 1)[0]
+        self.assertIn("env -u RUSTFLAGS cargo install cargo-ndk --version 3.5.4 --locked", install_step)
+
+    def test_release_requires_microsoft_sign_in_configuration(self) -> None:
+        workflow = (ROOT / ".github/workflows/pc-build.yml").read_text(encoding="utf-8")
+        release_job = workflow.split("  publish-release:", 1)[1]
+        self.assertIn("HORIZON_MSA_CLIENT_ID: ${{ vars.HORIZON_MSA_CLIENT_ID }}", workflow)
+        self.assertIn("Require Microsoft sign-in configuration", release_job)
+        self.assertIn('test -n "$HORIZON_MSA_CLIENT_ID"', release_job)
+
+    def test_appimage_smoke_check_uses_the_fork_launcher_entry(self) -> None:
+        script = (ROOT / "packaging/linux/appimage.sh").read_text(encoding="utf-8")
+        self.assertIn('entry="$data/applications/horizon-laucher-2.desktop"', script)
+        self.assertIn(r'grep -Fq "Exec=\"$out/$name\"" "$entry"', script)
+
+    def test_desktop_integration_test_uses_the_configured_launcher_entry(self) -> None:
+        test_source = (ROOT / "launcher/tests/desktop.rs").read_text(encoding="utf-8")
+        self.assertIn("applications.join(horizon_launcher::identity::DESKTOP_ENTRY)", test_source)
+        self.assertIn('applications.join("horizon-launcher.desktop")', test_source)
+
+    def test_fork_launcher_and_game_desktop_entries_are_distinct(self) -> None:
+        desktop = (ROOT / "launcher/src/desktop.rs").read_text(encoding="utf-8")
+        self.assertIn('const LAUNCHER_ENTRY: &str = crate::identity::DESKTOP_ENTRY;', desktop)
+        self.assertIn('"horizon-laucher-2-game.desktop"', desktop)
+        self.assertIn('fn launcher_and_game_have_distinct_desktop_entries()', desktop)
+
     def test_release_job_checks_out_repository_before_using_gh(self) -> None:
         workflow = (ROOT / ".github/workflows/pc-build.yml").read_text(encoding="utf-8")
         release_job = workflow.split("  publish-release:", 1)[1]

@@ -199,7 +199,9 @@ jobs:
       - name: Install the pinned Rust toolchain and cargo-ndk
         run: |
           bash tools/ci/rustup_install.sh --profile minimal --component rust-src --target "${{ matrix.target }}"
-          cargo install cargo-ndk --version 3.5.4 --locked
+          # RUSTFLAGS is target-specific for the ARM64 game; keep the host-side cargo-ndk
+          # executable linked with the toolchain default so it can start on the runner.
+          env -u RUSTFLAGS cargo install cargo-ndk --version 3.5.4 --locked
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: horizon-laucher-2-android-${{ matrix.abi }}

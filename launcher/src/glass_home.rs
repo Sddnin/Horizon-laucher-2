@@ -342,7 +342,7 @@ impl Launcher {
             _ => None,
         };
         let open = self.home_menu == HomeMenu::Play;
-        // What is drawn on the accent takes its own ink (white on the default violet), in the
+        // What is drawn on the accent takes its own ink (white on the default blue), in the
         // light look too, where `white` is the page's dark ink; Stop sits on a quiet fill.
         let on_accent = ui::color(self.look.on_accent);
         let glyph = if running && busy.is_none() {

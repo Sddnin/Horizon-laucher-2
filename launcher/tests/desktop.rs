@@ -34,20 +34,9 @@ fn desktop_entry(home: &Path, wrapper: Option<&str>, args: &[&str]) {
 fn menu_registration_preserves_the_package_wrapper() {
     let home = std::env::temp_dir().join(format!("horizon-desktop-wrapper-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&home);
-    let entry = home
-        .join("data/applications")
-        .join(if cfg!(horizon_fork_launcher) {
-            "io.github.arismoko.horizonfork.launcher.desktop"
-        } else {
-            "horizon-launcher.desktop"
-        });
-    let other = home
-        .join("data/applications")
-        .join(if cfg!(horizon_fork_launcher) {
-            "horizon-launcher.desktop"
-        } else {
-            "io.github.arismoko.horizonfork.launcher.desktop"
-        });
+    let applications = home.join("data/applications");
+    let entry = applications.join(horizon_launcher::identity::DESKTOP_ENTRY);
+    let other = applications.join("horizon-launcher.desktop");
     std::fs::create_dir_all(other.parent().unwrap()).unwrap();
     std::fs::write(&other, "other launcher registration").unwrap();
 

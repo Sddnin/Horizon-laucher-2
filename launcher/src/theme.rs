@@ -131,7 +131,7 @@ impl Theme {
         let night = if self.dark { *dark } else { *light };
         let accent = self.accent_choice;
         // A theme with its own palette draws the square, solid Blocks look: no glass plates, no
-        // rounded corners. The glass look's own colours stay the mockup's violet ones.
+        // rounded corners. The glass look keeps the player's accent-based colours.
         let mut themed = Self::from(accent.apply(night.blocks()), night, accent);
         themed.look = tokens::glass::Glass::new(accent.rgb(), self.look.tint, self.look.blur);
         if !themed.dark {

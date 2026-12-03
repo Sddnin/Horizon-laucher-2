@@ -2122,8 +2122,8 @@ fn keyboard(el: Stateful<Div>, t: &Theme) -> Stateful<Div> {
 }
 
 /// A button: a block with a light bevel on top and a darker lip below, its label in the pixel
-/// face. Primary (the one main action) is the violet face; Secondary a raised block; Ghost only
-/// its label until the pointer is over it.
+/// face. Primary (the one main action) uses the player's accent face; Secondary a raised block;
+/// Ghost only its label until the pointer is over it.
 fn button(
     id: impl Into<SharedString>,
     label: impl Into<SharedString>,
@@ -2248,7 +2248,7 @@ fn sync_system_clipboard(text: String) {
     });
 }
 
-/// An on/off switch: a square knob sliding in a sunk track that turns violet when on.
+/// An on/off switch: a square knob sliding in a sunk track that takes the player's accent when on.
 fn switch(id: impl Into<SharedString>, on: bool, t: &Theme) -> Stateful<Div> {
     if t.glass {
         let look = glass_ui::look();
@@ -5118,7 +5118,7 @@ impl Render for Launcher {
         self.look = self.theme.look;
         glass_ui::set_look(self.look);
         glass::set_look(self.look);
-        // The mockup tints the scene with any accent but its violet.
+        // The mockup leaves its reference violet untinted; other accents tint the scene.
         let tint = (self.theme.dark && self.look.accent != horizon_theme::glass::ACCENT)
             .then(|| horizon_theme::glass::mix_oklab(self.look.accent, 0x767676, 0.58));
         let blur = self.look.blur;
