@@ -9,6 +9,10 @@ assets=${3:?staged packaging directory is required}
 out=${4:?output directory is required}
 
 [[ -f "$binary" ]] || { echo "missing launcher binary: $binary" >&2; exit 1; }
+# Resolve the input before entering the temporary Debian metadata directory below.
+# dpkg-shlibdeps runs from that directory, so a relative Cargo target path would
+# otherwise be interpreted relative to the temporary directory and fail to resolve.
+binary=$(realpath -- "$binary")
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.]+)?$ ]] || {
   echo "version must be a semantic version, got: $version" >&2; exit 1;
 }
