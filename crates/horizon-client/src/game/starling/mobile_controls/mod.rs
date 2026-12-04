@@ -257,7 +257,8 @@ impl Game<'_> {
             self.android_release_touch_keys(true);
             self.pad.set_touch_state(Default::default());
         }
-        let shown = self.touch_shown() || self.settings.keypad.enabled;
+        let pc_mode = self.mobile.controls.settings.pc_mode;
+        let shown = (self.touch_shown() || self.settings.keypad.enabled) && !pc_mode;
         let context_use = self.touch_context_use();
         let rocket_boost = self.mobile_rocket_boost();
         let item_use = self.mobile_hold_uses_item();
@@ -293,14 +294,19 @@ impl Game<'_> {
         tc.sneaking = self.keys.raw(&KeyCode::ShiftLeft);
         tc.toggle_crouch = self.settings.toggle_crouch;
         tc.update_visibility(shown, dt);
-        let editing = tc.editor.is_some() || self.mobile.ui.floating_menu;
+        let editing = tc.editor.is_some() || self.mobile.ui.floating_menu || pc_mode;
         let mut state = if in_menu || editing || !self.focused {
             horizon_client::gamepad::PadState::default()
         } else {
             tc.poll_state()
         };
-        self.mobile.touch_aim = tc.aim.or(self.mobile.touch_aim);
-        self.mobile.touch_shield = shown
+        self.mobile.touch_aim = if pc_mode {
+            None
+        } else {
+            tc.aim.or(self.mobile.touch_aim)
+        };
+        self.mobile.touch_shield = !pc_mode
+            && shown
             && !in_menu
             && shield_available
             && if tc.settings.shield_button {
@@ -340,7 +346,7 @@ impl Game<'_> {
                     .pad_action(action, true)
                     .and_then(|()| self.pad_action(action, false))
             {
-                log::warn!("Starling: touch {action}: {e:#}");
+                log::warn!("Horizon: touch {action}: {e:#}");
             }
         }
         if debug {
@@ -367,66 +373,75 @@ impl Game<'_> {
     }
     pub(in crate::game) fn mobile_draw(&self, b: &mut HudBatch) {
         use horizon_client::android_control_ui as ui;
+        let pc_mode = self.mobile.controls.settings.pc_mode;
         if !self.has_touch()
             && !self.settings.keypad.enabled
             && self.mobile.controls.editor.is_none()
             && !self.mobile.ui.floating_menu
+            && !pc_mode
         {
             return;
         }
         if self.ui.hide_gui
             && self.mobile.controls.editor.is_none()
             && !self.mobile.ui.floating_menu
+            && !pc_mode
         {
             return;
         }
         let tc = &self.mobile.controls;
-        // Starling: while editing, only Horizon Android's editor draws. `TouchControls::draw`
+        // Horizon: while editing, only the Horizon editor draws. `TouchControls::draw`
         // would add Horizon's own editor (Done, Grid, Add buttons...) under its canvas, seen
         // through it but never reached by a touch.
         if tc.editor.is_none() {
             // Not before `mobile_frame` has set the controls' menu state for this screen, and
             // not off a world: the handoff from the loading screen to the title has no screen
             // and no player for a few frames, and drew the in-world controls over it.
-            if controls_drawn(
-                self.pad_in_menu(),
-                tc.in_menu,
-                self.screen == Screen::Playing && self.player.is_some(),
-            ) {
-                tc.draw(b, &self.gui.atlas);
+            if !pc_mode {
+                if controls_drawn(
+                    self.pad_in_menu(),
+                    tc.in_menu,
+                    self.screen == Screen::Playing && self.player.is_some(),
+                ) {
+                    tc.draw(b, &self.gui.atlas);
+                }
+                ui::draw_goy_hud(
+                    tc,
+                    b,
+                    &self.gui.atlas,
+                    self.pad_in_menu(),
+                    self.mobile.ui.virtual_mouse,
+                );
             }
-            ui::draw_goy_hud(
-                tc,
-                b,
-                &self.gui.atlas,
-                self.pad_in_menu(),
-                self.mobile.ui.virtual_mouse,
-            );
             let insets = self.button_safe_insets(b);
             let area = hud_room::HudArea::begin(b, insets);
-            note_hub_layout(
-                "draw",
-                b.scale,
-                insets,
-                b.width,
-                self.mobile.ui.utility_offset_y,
-            );
-            self.mobile.ui.draw(b, &self.gui.atlas, self.pad_in_menu());
+            if !pc_mode {
+                note_hub_layout(
+                    "draw",
+                    b.scale,
+                    insets,
+                    b.width,
+                    self.mobile.ui.utility_offset_y,
+                );
+                self.mobile.ui.draw(b, &self.gui.atlas, self.pad_in_menu());
+            }
             self.mobile
                 .ui
                 .draw_floating_menu(b, &self.gui.atlas, &tc.settings);
             area.finish(b);
         }
-        ui::draw_hud_editor(tc, b, &self.gui.atlas, &tc.settings.preset_id, None);
-        self.mobile.ui.draw_keyboard(b, &self.gui.atlas);
-        if self.mobile.ui.virtual_mouse {
-            let [x, y] = self.interface_origin();
-            ui::draw_pointer(
-                b,
-                &self.gui.atlas,
-                (self.cursor.0 + x, self.cursor.1 + y),
-                tc.settings.virtual_mouse_pointer_scale,
-            );
+        if !pc_mode {
+            ui::draw_hud_editor(tc, b, &self.gui.atlas, &tc.settings.preset_id, None);
+            self.mobile.ui.draw_keyboard(b, &self.gui.atlas);
+            if self.mobile.ui.virtual_mouse {
+                let [x, y] = self.interface_origin();
+                ui::draw_pointer(
+                    b,
+                    &self.gui.atlas,
+                    (self.cursor.0 + x, self.cursor.1 + y),
+                    tc.settings.virtual_mouse_pointer_scale,
+                );
+            }
         }
     }
     pub(in crate::game) fn mobile_touch(
@@ -477,6 +492,9 @@ impl Game<'_> {
                 return;
             }
             _ => {}
+        }
+        if self.mobile.controls.settings.pc_mode {
+            return;
         }
         let in_menu = self.pad_in_menu();
         self.mobile.controls.in_menu =
@@ -1341,7 +1359,8 @@ impl Game<'_> {
         id: WindowId,
     ) -> Result<bool> {
         self.mobile.ui.goy_mode = self.mobile.controls.settings.control_style
-            == horizon_client::android_controls::ControlStyle::GoyControl;
+            == horizon_client::android_controls::ControlStyle::GoyControl
+            && !self.mobile.controls.settings.pc_mode;
         if t.phase == TouchPhase::Ended
             && let Some((right, last)) = self.mobile.ui.release_mouse(t.id)
         {
@@ -1407,6 +1426,17 @@ impl Game<'_> {
             }
             match menu_act {
                 InGameMenuAction::Close => {}
+                InGameMenuAction::SetPcMode(enabled) => {
+                    self.android_release_touch_keys(true);
+                    self.mobile.controls.clear();
+                    self.mobile.controls.settings.pc_mode = enabled;
+                    if enabled {
+                        self.mobile.controls.editor = None;
+                    }
+                    if let Err(e) = self.mobile.controls.settings.save() {
+                        log::warn!("Horizon: could not save PC interface mode: {e}");
+                    }
+                }
                 InGameMenuAction::OpenControlEditor => {
                     self.mobile.controls.open_editor();
                     self.android_sync_pointer();

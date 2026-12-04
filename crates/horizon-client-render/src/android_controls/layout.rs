@@ -483,6 +483,9 @@ impl InputSelection {
 pub struct Settings {
     /// Input display policy; Auto follows the last device used.
     pub input_selection: InputSelection,
+    /// PC interface: hide the mobile HUD and keep only the Horizon menu entry point.
+    #[serde(default)]
+    pub pc_mode: bool,
     pub mode: Mode,
     pub split_controls: bool,
     pub contextual_interact: bool,
@@ -654,6 +657,7 @@ impl Default for Settings {
         }
         Self {
             input_selection: InputSelection::Auto,
+            pc_mode: false,
             mode: Mode::Crosshair,
             split_controls: false,
             contextual_interact: false,
@@ -1358,6 +1362,7 @@ impl Settings {
         let prev_vibrate = self.vibrate;
         let prev_ui_vibrate = self.ui_vibrate;
         let prev_hub = self.show_control_hub;
+        let prev_pc_mode = self.pc_mode;
         let prev_auto_jump = self.auto_jump;
         let mut loaded = Self::load_preset(game_home, style, id);
         let clean = loaded.preset_id.clone();
@@ -1381,6 +1386,7 @@ impl Settings {
         loaded.vibrate = prev_vibrate;
         loaded.ui_vibrate = prev_ui_vibrate;
         loaded.show_control_hub = prev_hub;
+        loaded.pc_mode = prev_pc_mode;
         loaded.auto_jump = prev_auto_jump;
         *self = loaded;
         let _ = self.save_to(&game_home.join("horizon-touch.json"));
@@ -1418,6 +1424,7 @@ impl Settings {
         let prev_vibrate = self.vibrate;
         let prev_ui_vibrate = self.ui_vibrate;
         let prev_hub = self.show_control_hub;
+        let prev_pc_mode = self.pc_mode;
         let prev_auto_jump = self.auto_jump;
         let mut loaded = Self::load_preset(game_home, target, &target_preset_id);
         loaded.control_style = target;
@@ -1433,6 +1440,7 @@ impl Settings {
         loaded.vibrate = prev_vibrate;
         loaded.ui_vibrate = prev_ui_vibrate;
         loaded.show_control_hub = prev_hub;
+        loaded.pc_mode = prev_pc_mode;
         loaded.auto_jump = prev_auto_jump;
         *self = loaded;
         let _ = self.save_to(&game_home.join("horizon-touch.json"));
@@ -1956,6 +1964,7 @@ impl Settings {
         loaded.vibrate = active.vibrate;
         loaded.ui_vibrate = active.ui_vibrate;
         loaded.show_control_hub = active.show_control_hub;
+        loaded.pc_mode = active.pc_mode;
         loaded.auto_jump = active.auto_jump;
         match loaded.control_style {
             ControlStyle::Mcpe => loaded.active_mcpe_preset = loaded.preset_id.clone(),
@@ -2403,11 +2412,12 @@ mod tests {
     }
 
     #[test]
-    fn virtual_mouse_and_floating_menu_settings_persist_across_system_switches() {
+    fn pc_interface_and_virtual_mouse_settings_persist_across_system_switches() {
         let tmp = std::env::temp_dir().join(format!("horizon-vm-persist-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
 
         let mut settings = Settings {
+            pc_mode: true,
             virtual_mouse_enabled: false,
             virtual_mouse_sensitivity: 1.75,
             virtual_mouse_pointer_scale: 1.6,
@@ -2421,6 +2431,7 @@ mod tests {
         assert!(settings.sprint_toggle);
 
         settings.switch_control_system(&tmp, ControlStyle::GoyControl);
+        assert!(settings.pc_mode);
         assert!(!settings.avoid_cutout);
         assert!(!settings.virtual_mouse_enabled);
         assert_eq!(settings.virtual_mouse_sensitivity, 1.75);
@@ -2429,6 +2440,7 @@ mod tests {
         assert!(settings.auto_jump);
 
         settings.switch_control_system(&tmp, ControlStyle::Mcpe);
+        assert!(settings.pc_mode);
         assert!(!settings.virtual_mouse_enabled);
         assert_eq!(settings.virtual_mouse_sensitivity, 1.75);
         assert_eq!(settings.virtual_mouse_pointer_scale, 1.6);
@@ -2441,8 +2453,10 @@ mod tests {
             .as_object_mut()
             .unwrap()
             .remove("virtual_mouse_pointer_scale");
+        old_json.as_object_mut().unwrap().remove("pc_mode");
         let old: Settings = serde_json::from_value(old_json).unwrap();
         assert_eq!(old.virtual_mouse_pointer_scale, 1.0);
+        assert!(!old.pc_mode, "older settings default to the mobile interface");
 
         // Sizes outside the slider's range clamp to its ends.
         settings.virtual_mouse_pointer_scale = 9.0;

@@ -146,6 +146,7 @@ impl Launcher {
             .flex()
             .flex_col()
             .gap(px(20.))
+            .child(self.dashboard_summary(cx))
             .children(self.overview_log())
             .child(
                 div()
@@ -156,6 +157,154 @@ impl Launcher {
                     .child(patch),
             )
             .child(rows)
+    }
+
+    /// Dashboard 2.0: a compact at-a-glance row and a live transfer card above the existing
+    /// screenshots, patch notes and preparation details. The instance hero remains the primary
+    /// Play surface; this panel adds useful status without duplicating its controls.
+    fn dashboard_summary(&mut self, cx: &mut Context<Self>) -> Div {
+        let instance = self.selected_instance();
+        let instance_name = instance.map_or_else(|| tr("No instance selected").to_string(), |i| i.name.clone());
+        let instance_state = if self.client.is_some() {
+            tr("Running").to_string()
+        } else if self.starting_client.is_some() {
+            tr("Starting").to_string()
+        } else if self.preparing {
+            tr("Preparing").to_string()
+        } else if instance.is_some() {
+            tr("Ready to configure").to_string()
+        } else {
+            tr("Create an instance to begin").to_string()
+        };
+        let stats = [
+            ("INSTANCES", self.instances.list.len().to_string(), "package-01"),
+            ("INSTALLED BUILDS", self.installed.len().to_string(), "download-04"),
+            ("SCREENSHOTS", self.screenshots_count().to_string(), "image-01"),
+        ];
+        let stat_cards = stats.into_iter().map(|(label, value, icon)| {
+            crate::glass::plate(radius::ROW)
+                .flex_1()
+                .min_w(px(130.))
+                .p(px(14.))
+                .flex()
+                .items_center()
+                .gap(px(12.))
+                .child(ui::icon(icon, 19., white(ink::QUIET)))
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(2.))
+                        .child(ui::text(19., FontWeight::SEMIBOLD, ink::FULL).child(value))
+                        .child(ui::text(11., FontWeight::MEDIUM, ink::QUIET).child(tr(label).to_string())),
+                )
+        });
+        let instance_card = crate::glass::plate(radius::ROW)
+            .flex_1()
+            .min_w(px(210.))
+            .p(px(14.))
+            .flex()
+            .items_center()
+            .gap(px(12.))
+            .child(ui::icon("game-controller-01", 20., white(ink::BODY)))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .min_w_0()
+                    .gap(px(2.))
+                    .child(ui::text(14., FontWeight::SEMIBOLD, ink::FULL).truncate().child(instance_name))
+                    .child(ui::text(11., FontWeight::NORMAL, ink::QUIET).child(instance_state)),
+            );
+        let stats_row = div()
+            .flex()
+            .flex_wrap()
+            .gap(px(10.))
+            .child(instance_card)
+            .children(stat_cards);
+
+        let network = horizon_launcher::downloads::current_progress();
+        let minecraft = horizon_launcher::mojang::progress();
+        let self_update = matches!(&self.self_update, SelfUpdate::Downloading(_, _));
+        let transfer = if self.preparing || self.installing.is_some() || self.importing_build || self.mods.busy.is_some() || self.github.busy() || self_update || network.is_some() {
+            let (label, detail, fraction) = if let Some((done, total)) = minecraft {
+                (
+                    tr("Downloading Minecraft files").to_string(),
+                    format!("{} / {} files", thousands(done as u64), thousands(total as u64)),
+                    Some(done as f32 / total.max(1) as f32),
+                )
+            } else if let Some((version, progress)) = &self.installing {
+                (
+                    trf("Installing {version}", &[("version", version)]),
+                    format!("{:.0}%", progress.clamp(0., 1.) * 100.),
+                    Some(*progress),
+                )
+            } else if let Some((name, phase, progress)) = &self.mods.busy {
+                (name.clone(), phase.clone(), Some(*progress))
+            } else if self.github.busy() {
+                (tr("Downloading a GitHub mod").to_string(), tr("Working in the background").to_string(), None)
+            } else if let SelfUpdate::Downloading(version, progress) = &self.self_update {
+                (trf("Updating launcher to {version}", &[("version", version)]), format!("{:.0}%", progress * 100.), Some(*progress))
+            } else if self.importing_build {
+                (tr("Importing a game build").to_string(), tr("Working in the background").to_string(), None)
+            } else if let Some(progress) = &network {
+                (
+                    tr("Downloading files").to_string(),
+                    format!("{:.1} MiB/s", progress.mib_per_second),
+                    (progress.total_bytes > 0).then(|| progress.downloaded_bytes as f32 / progress.total_bytes as f32),
+                )
+            } else {
+                (tr("Preparing Minecraft").to_string(), tr("Checking game files").to_string(), None)
+            };
+            let mut card = crate::glass::plate(radius::PANEL)
+                .p(px(16.))
+                .flex()
+                .flex_col()
+                .gap(px(10.))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .gap(px(12.))
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap(px(8.))
+                                .child(ui::icon("download-04", 17., ui::live()))
+                                .child(ui::text(14., FontWeight::MEDIUM, ink::FULL).child(label)),
+                        )
+                        .child(ui::text(12., FontWeight::NORMAL, ink::QUIET).child(detail)),
+                );
+            if let Some(fraction) = fraction {
+                card = card.child(ui::bar(fraction, self.look.accent_soft));
+            }
+            Some(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(8.))
+                    .child(card)
+                    .child(
+                        ui::quiet_icon("dashboard-download-manager", Some("arrow-right-01"), tr("Open Download Manager"), 34., &self.theme)
+                            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                this.go(Page::Downloads);
+                                cx.notify();
+                            })),
+                    ),
+            )
+        } else {
+            None
+        };
+
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(10.))
+            .child(ui::card_heading(tr("At a glance")))
+            .child(stats_row)
+            .children(transfer)
     }
 
     /// The game log while this instance prepares, starts or runs (the mockup's, over the

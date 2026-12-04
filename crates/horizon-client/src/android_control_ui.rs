@@ -157,6 +157,7 @@ impl Default for TouchUi {
 pub enum InGameMenuAction {
     Close,
     OpenControlEditor,
+    SetPcMode(bool),
     SetControlStyle(crate::android_controls::ControlStyle),
     SelectPreset(String),
     /// Delete a user-created preset of the active control system (the protected Default stays).
@@ -1778,8 +1779,8 @@ impl TouchUi {
         settings: &mut crate::android_controls::Settings,
     ) -> Option<InGameMenuAction> {
         use crate::android_controls::ControlStyle;
-        self.goy_mode = settings.control_style == ControlStyle::GoyControl;
-        if !settings.show_control_hub {
+        self.goy_mode = settings.control_style == ControlStyle::GoyControl && !settings.pc_mode;
+        if !settings.show_control_hub && !settings.pc_mode {
             self.floating_menu = false;
             self.floating_drag = None;
             return None;
@@ -1796,7 +1797,15 @@ impl TouchUi {
         };
 
         let gui_unit = ui.batch.scale / ui.density;
-        let (btn_x, btn_y, btn_w, btn_h) = if self.goy_mode {
+        let (btn_x, btn_y, btn_w, btn_h) = if settings.pc_mode {
+            let (bw, bh) = (42.0 * gui_unit, 36.0 * gui_unit);
+            (
+                3.0 * gui_unit,
+                (3.0 + self.utility_offset_y) * gui_unit,
+                bw,
+                bh,
+            )
+        } else if self.goy_mode {
             let (bw, bh) = (48.0, 42.0);
             (
                 (settings.floating_menu_pos[0] * w).clamp(6.0, (w - bw - 6.0).max(6.0)),
@@ -2349,11 +2358,11 @@ impl TouchUi {
                 return Some(InGameMenuAction::Close);
             }
 
-            // Left Sidebar Category Tabs (Recommended, Controls, Aiming, Buttons, Advanced)
+            // Left Sidebar Category Tabs (Recommended, Controls, Aiming, Buttons, Advanced, Interface)
             let tab_start_y = dy + 54.0;
-            for ti in 0..5u8 {
-                let ty = tab_start_y + ti as f32 * 39.0;
-                if inside([dx + 10.0, ty, side_w - 16.0, 35.0]) {
+            for ti in 0..6u8 {
+                let ty = tab_start_y + ti as f32 * 34.0;
+                if inside([dx + 10.0, ty, side_w - 16.0, 32.0]) {
                     if self.hub_tab != ti {
                         self.hub_tab = ti;
                         self.hub_scroll = 0.0;
@@ -2690,7 +2699,7 @@ impl TouchUi {
                     return Some(InGameMenuAction::ToggleInventoryControls);
                 }
             }
-            _ => {
+            4 => {
                 // Tab 3: Advanced & Quick Actions
                 let row_h = 46.0;
                 let step = 54.0;
@@ -2744,14 +2753,19 @@ impl TouchUi {
                     return Some(InGameMenuAction::OpenLogs);
                 }
             }
+            5 => {
+                if inside([cx, body_y + 18.0, cw, 46.0]) {
+                    return Some(InGameMenuAction::SetPcMode(!settings.pc_mode));
+                }
+            }
+            _ => {}
         }
 
         Some(InGameMenuAction::Close)
     }
 
-    /// Draws the Floating Menu Button (MCPE stone-slate `H` button vs GoyControl `=` bubble) and
-    /// the redesigned Horizon Control Hub with smooth motion, generous spacing, scrollable content pane,
-    /// and authoritative Virtual Mouse & gameplay settings.
+    /// Draws the Horizon menu button and the Horizon Menu overlay with smooth motion, generous
+    /// spacing, a scrollable content pane, and authoritative controls and interface settings.
     pub fn draw_floating_menu(
         &self,
         b: &mut HudBatch,
@@ -2760,11 +2774,11 @@ impl TouchUi {
     ) {
         use crate::android_control_theme::{Face, Icon, Ui, color};
         use crate::android_controls::ControlStyle;
-        if !settings.show_control_hub {
+        if !settings.show_control_hub && !settings.pc_mode {
             return;
         }
         let hud_scale = crate::android_controls::current_hud_opacity_scale();
-        if hud_scale <= 0.001 && !self.floating_menu {
+        if hud_scale <= 0.001 && !self.floating_menu && !settings.pc_mode {
             return;
         }
         let mut ui = Ui::mobile(a, b, (0.0, 0.0));
@@ -2786,7 +2800,7 @@ impl TouchUi {
         let muted_c = theme.text_muted;
         let danger_c = theme.danger;
 
-        let bubble_alpha = if self.floating_menu {
+        let bubble_alpha = if self.floating_menu || settings.pc_mode {
             1.0
         } else {
             hud_scale.clamp(0.0, 1.0)
@@ -2794,7 +2808,14 @@ impl TouchUi {
 
         if bubble_alpha > 0.001 {
             let gui_unit = ui.batch.scale / ui.density;
-            let (bx, by, bw, bh) = if settings.control_style == ControlStyle::Mcpe {
+            let (bx, by, bw, bh) = if settings.pc_mode {
+                (
+                    3.0 * gui_unit,
+                    (3.0 + self.utility_offset_y) * gui_unit,
+                    42.0 * gui_unit,
+                    36.0 * gui_unit,
+                )
+            } else if settings.control_style == ControlStyle::Mcpe {
                 (
                     3.0 * gui_unit,
                     (3.0 + self.utility_offset_y) * gui_unit,
@@ -2810,7 +2831,33 @@ impl TouchUi {
                     bh,
                 )
             };
-            if settings.control_style == ControlStyle::Mcpe {
+            if settings.pc_mode {
+                ui.rounded(
+                    bx,
+                    by,
+                    bw,
+                    bh,
+                    10.0 * gui_unit,
+                    color::with_alpha(accent, bubble_alpha),
+                );
+                ui.stroke_rounded(
+                    bx,
+                    by,
+                    bw,
+                    bh,
+                    10.0 * gui_unit,
+                    1.5,
+                    color::with_alpha(accent_hi, bubble_alpha),
+                );
+                let icon_size = bh * 0.62;
+                ui.icon(
+                    Icon::HorizonLogo,
+                    bx + (bw - icon_size) * 0.5,
+                    by + (bh - icon_size) * 0.5,
+                    icon_size,
+                    color::with_alpha(accent_fg, bubble_alpha),
+                );
+            } else if settings.control_style == ControlStyle::Mcpe {
                 ui.fill(
                     bx,
                     by,
@@ -2913,7 +2960,7 @@ impl TouchUi {
             dx + 52.0,
             dy + 8.0,
             text_c,
-            "Starling Control Hub",
+            "Horizon Menu",
         );
         // The line under the title gives way to the Launcher button on a narrow hub.
         if hub_launcher_button(dx, dy, dw).is_none_or(|r| r[0] >= dx + HUB_LINE_END) {
@@ -2923,7 +2970,7 @@ impl TouchUi {
                 dx + 52.0,
                 dy + 25.0,
                 muted_c,
-                "Configure touch controls, virtual mouse & feedback",
+                "Configure Horizon controls and interface",
             );
         }
 
@@ -2943,7 +2990,7 @@ impl TouchUi {
             ui.centered_fit(Face::SemiBold, 9.5, badge_r, accent_hi, mode_badge_txt);
         }
 
-        // Starling: the way back to Horizon Android's launcher, from any screen, in the header
+        // Horizon: the way back to the launcher, from any screen, in the header
         // beside the controls' badge.
         if let Some(r) = hub_launcher_button(dx, dy, dw) {
             ui.rounded(r[0], r[1], r[2], r[3], 9.0, card_bg);
@@ -2957,19 +3004,20 @@ impl TouchUi {
         ui.border(done_r[0], done_r[1], done_r[2], done_r[3], 9.0, border_c);
         ui.centered_fit(Face::SemiBold, 11.0, done_r, text_c, "Done");
 
-        // Left Sidebar Navigation Tabs (Recommended, Controls, Aiming, Buttons, Advanced)
-        let tabs: [(Icon, &str); 5] = [
+        // Left Sidebar Navigation Tabs (Recommended, Controls, Aiming, Buttons, Advanced, Interface)
+        let tabs: [(Icon, &str); 6] = [
             (Icon::HorizonLogo, "Recommended"),
             (Icon::Gamepad, "Controls"),
             (Icon::Crosshair, "Aiming"),
             (Icon::MicrosoftGrid, "Buttons"),
             (Icon::Flask, "Advanced"),
+            (Icon::HorizonLogo, "Interface"),
         ];
         let tab_start_y = dy + 54.0;
         for (ti, (ic, lbl)) in tabs.into_iter().enumerate() {
-            let ty = tab_start_y + ti as f32 * 39.0;
+            let ty = tab_start_y + ti as f32 * 34.0;
             let active = self.hub_tab == ti as u8;
-            let tr = [dx + 10.0, ty, side_w - 18.0, 34.0];
+            let tr = [dx + 10.0, ty, side_w - 18.0, 32.0];
             if active {
                 ui.rounded(tr[0], tr[1], tr[2], tr[3], 10.0, accent);
                 ui.rounded(tr[0] - 4.0, tr[1] + 7.0, 3.0, 20.0, 1.5, accent_hi);
@@ -2993,6 +3041,7 @@ impl TouchUi {
             1 => 430.0,
             2 => 470.0,
             3 => 350.0,
+            5 => 150.0,
             _ => 340.0,
         };
         let max_scroll = (content_height - body_h).max(0.0);
@@ -3274,7 +3323,7 @@ impl TouchUi {
                     &mut ui,
                     body_y + 448.0,
                     "Pause in the Background",
-                    "Pause the game and its sound when Starling leaves the screen",
+                    "Pause the game and its sound when Horizon leaves the screen",
                     Some(self.pause_in_background),
                     None,
                 );
@@ -3820,7 +3869,7 @@ impl TouchUi {
                     None,
                 );
             }
-            _ => {
+            4 => {
                 // Tab 3: Advanced & Quick Actions
                 ui.text(
                     Face::SemiBold,
@@ -3964,6 +4013,32 @@ impl TouchUi {
                     [cx + half + 10.0, sys_y, half, 38.0],
                     text_c,
                     "Open Logs",
+                );
+            }
+            5 => {
+                ui.text(
+                    Face::SemiBold,
+                    10.2,
+                    cx,
+                    body_y,
+                    muted_c,
+                    "CHOOSE YOUR GAME INTERFACE",
+                );
+                draw_toggle_row(
+                    &mut ui,
+                    body_y + 18.0,
+                    "PC Interface",
+                    "Hide mobile Back, Mouse, Keyboard and touch controls",
+                    Some(settings.pc_mode),
+                    None,
+                );
+                ui.text(
+                    Face::Regular,
+                    9.2,
+                    cx + 2.0,
+                    body_y + 78.0,
+                    muted_c,
+                    "Only the blue Horizon menu button stays on screen in PC mode.",
                 );
             }
         }

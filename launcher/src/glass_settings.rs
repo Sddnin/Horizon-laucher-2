@@ -375,6 +375,7 @@ impl Launcher {
                 &t,
             ));
         let launcher = card()
+            .child(self.language_row(cx))
             .child(index_row(
                 0,
                 tr("Appearance"),
@@ -388,7 +389,6 @@ impl Launcher {
             .child(self.look_slider_row(themes_page::LookKnob::Blur, cx))
             .child(self.performance_row(cx))
             .child(self.home_background_row(cx))
-            .child(self.language_row(cx))
             .child(self.while_playing_row(n, cx))
             .child(index_row(
                 0,

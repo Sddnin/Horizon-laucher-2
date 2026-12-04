@@ -2098,8 +2098,8 @@ fn wrapping_lines(ui: &Ui, face: Face, size: f32, text: &str, max_w: f32) -> Vec
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ThemePreset {
-    #[default]
     ObsidianViolet,
+    #[default]
     CyberCyan,
     EmeraldForest,
     CrimsonEmber,
@@ -2124,7 +2124,7 @@ impl ThemePreset {
     pub fn label(self) -> &'static str {
         match self {
             Self::ObsidianViolet => "Obsidian Violet",
-            Self::CyberCyan => "Cyber Cyan",
+            Self::CyberCyan => "Horizon Blue",
             Self::EmeraldForest => "Emerald Forest",
             Self::CrimsonEmber => "Crimson Ember",
             Self::SolarGold => "Solar Gold",
@@ -2137,7 +2137,7 @@ impl ThemePreset {
     pub fn subtitle(self) -> &'static str {
         match self {
             Self::ObsidianViolet => "Signature Horizon dark violet",
-            Self::CyberCyan => "Deep slate with electric cyan",
+            Self::CyberCyan => "Horizon default blue",
             Self::EmeraldForest => "Woodland moss with emerald mint",
             Self::CrimsonEmber => "Obsidian ruby with warm coral",
             Self::SolarGold => "Dark bronze with radiant amber",
@@ -2296,16 +2296,16 @@ pub struct LauncherThemeConfig {
 impl Default for LauncherThemeConfig {
     fn default() -> Self {
         Self {
-            preset: ThemePreset::ObsidianViolet,
+            preset: ThemePreset::CyberCyan,
             appearance: ThemeAppearance::Dark,
             background_mode: BackgroundMode::Solid,
-            custom_bg_hex: "#13111C".into(),
-            custom_surface_hex: "#1D192B".into(),
-            custom_accent_hex: "#9A7BFF".into(),
+            custom_bg_hex: "#0C131F".into(),
+            custom_surface_hex: "#152033".into(),
+            custom_accent_hex: "#38BDF8".into(),
             gradient_direction: GradientDirection::DiagonalDown,
-            gradient_start_hex: "#1A1333".into(),
-            gradient_mid_hex: "#131A2E".into(),
-            gradient_end_hex: "#0D0B14".into(),
+            gradient_start_hex: "#0D1B2E".into(),
+            gradient_mid_hex: "#102942".into(),
+            gradient_end_hex: "#09101B".into(),
             gradient_mid_pos: 0.50,
             use_three_stops: true,
         }
@@ -2410,27 +2410,39 @@ impl Default for ResolvedTheme {
 
 impl LauncherThemeConfig {
     pub fn sanitize(&mut self) {
+        // Migrate the old untouched default palette to Horizon Blue. A custom accent or
+        // background is a deliberate choice and is left intact.
+        if self.preset == ThemePreset::ObsidianViolet
+            && self.custom_bg_hex.eq_ignore_ascii_case("#13111C")
+            && self.custom_surface_hex.eq_ignore_ascii_case("#1D192B")
+            && self.custom_accent_hex.eq_ignore_ascii_case("#9A7BFF")
+            && self.gradient_start_hex.eq_ignore_ascii_case("#1A1333")
+            && self.gradient_mid_hex.eq_ignore_ascii_case("#131A2E")
+            && self.gradient_end_hex.eq_ignore_ascii_case("#0D0B14")
+        {
+            self.apply_preset(ThemePreset::CyberCyan);
+        }
         if !self.gradient_mid_pos.is_finite() {
             self.gradient_mid_pos = 0.50;
         }
         self.gradient_mid_pos = self.gradient_mid_pos.clamp(0.15, 0.85);
         if parse_hex_color(&self.custom_bg_hex).is_none() {
-            self.custom_bg_hex = "#13111C".into();
+            self.custom_bg_hex = "#0C131F".into();
         }
         if parse_hex_color(&self.custom_surface_hex).is_none() {
-            self.custom_surface_hex = "#1D192B".into();
+            self.custom_surface_hex = "#152033".into();
         }
         if parse_hex_color(&self.custom_accent_hex).is_none() {
-            self.custom_accent_hex = "#9A7BFF".into();
+            self.custom_accent_hex = "#38BDF8".into();
         }
         if parse_hex_color(&self.gradient_start_hex).is_none() {
-            self.gradient_start_hex = "#1A1333".into();
+            self.gradient_start_hex = "#0D1B2E".into();
         }
         if parse_hex_color(&self.gradient_mid_hex).is_none() {
-            self.gradient_mid_hex = "#131A2E".into();
+            self.gradient_mid_hex = "#102942".into();
         }
         if parse_hex_color(&self.gradient_end_hex).is_none() {
-            self.gradient_end_hex = "#0D0B14".into();
+            self.gradient_end_hex = "#09101B".into();
         }
     }
 
@@ -2856,7 +2868,7 @@ mod tests {
             ..Default::default()
         };
         cfg.sanitize();
-        assert_eq!(cfg.custom_bg_hex, "#13111C");
+        assert_eq!(cfg.custom_bg_hex, "#0C131F");
         assert_eq!(cfg.gradient_mid_pos, 0.85);
 
         cfg.apply_preset(ThemePreset::DaylightFrost);
@@ -2869,5 +2881,27 @@ mod tests {
         let grad = cfg.resolve();
         assert!(grad.is_gradient);
         assert_ne!(grad.bg_solid >> 24, 0, "solid fallback is always opaque");
+    }
+
+    #[test]
+    fn new_default_theme_uses_horizon_blue_and_old_untouched_default_migrates() {
+        let default = LauncherThemeConfig::default();
+        assert_eq!(default.preset, ThemePreset::CyberCyan);
+        assert_eq!(default.custom_accent_hex, "#38BDF8");
+        assert_eq!(default.resolve().accent, color::hex(0x38BDF8, 255));
+
+        let mut old_default = LauncherThemeConfig {
+            preset: ThemePreset::ObsidianViolet,
+            ..LauncherThemeConfig::default()
+        };
+        old_default.custom_bg_hex = "#13111C".into();
+        old_default.custom_surface_hex = "#1D192B".into();
+        old_default.custom_accent_hex = "#9A7BFF".into();
+        old_default.gradient_start_hex = "#1A1333".into();
+        old_default.gradient_mid_hex = "#131A2E".into();
+        old_default.gradient_end_hex = "#0D0B14".into();
+        old_default.sanitize();
+        assert_eq!(old_default.preset, ThemePreset::CyberCyan);
+        assert_eq!(old_default.custom_accent_hex, "#38BDF8");
     }
 }
